@@ -161,6 +161,36 @@ def test_fetch_filings_filters_cached_filings_before_parsing(edgar_ingester, rel
     assert all(primary.is_file() for primary in filings)
 
 
+def test_fetch_filings_skips_malformed_cached_accession(edgar_ingester):
+    cache = edgar_ingester.download_dir / "sec-edgar-filings" / "AAPL" / "10-K"
+    malformed = cache / "0001234567-14-000001"
+    malformed.mkdir(parents=True)
+    (malformed / "full-submission.txt").write_text(
+        "<SEC-HEADER>\nFILED AS OF DATE: 20141231\n"
+        "CONFORMED PERIOD OF REPORT: 20141301\n</SEC-HEADER>\n"
+    )
+    (malformed / "primary-document.html").write_text("<html>Truncated</html>")
+
+    valid = cache / "0001234567-15-000002"
+    valid.mkdir()
+    (valid / "full-submission.txt").write_text(
+        "<SEC-HEADER>\nFILED AS OF DATE: 20150101\n"
+        "CONFORMED PERIOD OF REPORT: 20141231\n</SEC-HEADER>\n"
+    )
+    (valid / "primary-document.html").write_text(
+        "<html><body>" + "Synthetic company reporting sample. " * 40 + "</body></html>"
+    )
+
+    with patch.object(edgar_ingester.downloader, "get", return_value=0):
+        results = edgar_ingester.fetch_filings(
+            "AAPL", ["10-K"], after="2015-01-01", before="2019-12-31"
+        )
+
+    assert [
+        (doc.accession_number, doc.filing_date, doc.period_of_report) for doc in results
+    ] == [(valid.name, date(2015, 1, 1), date(2014, 12, 31))]
+
+
 def test_filing_without_sec_header_is_skipped_not_dated_today(edgar_ingester, tmp_path):
     """Regression (2026-10): a filing with no readable header used to be
     stamped with today's date as both filing date and period."""
