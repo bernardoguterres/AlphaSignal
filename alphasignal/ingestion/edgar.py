@@ -147,9 +147,15 @@ class EDGARIngester:
 
                     filing_path = filing_files[0]
 
-                    filing_date, period_of_report = self.extract_filing_dates(
-                        filing_dir
-                    )
+                    try:
+                        filing_date, period_of_report = self.extract_filing_dates(
+                            filing_dir
+                        )
+                    except ValueError as exc:
+                        logger.warning(
+                            "Skipping %s: invalid SEC header date: %s", filing_dir, exc
+                        )
+                        continue
                     if filing_date is None:
                         logger.warning(
                             f"Skipping {filing_dir}: no FILED AS OF DATE in SEC header"
