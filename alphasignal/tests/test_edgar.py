@@ -1,7 +1,7 @@
 """Tests for SEC EDGAR ingestion."""
 
 import tempfile
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -83,7 +83,10 @@ def test_fetch_filings_returns_raw_documents(edgar_ingester, tmp_path):
 
         # Call fetch_filings
         results = edgar_ingester.fetch_filings(
-            ticker=ticker, filing_types=[filing_type], years_back=2
+            ticker=ticker,
+            filing_types=[filing_type],
+            after="2023-01-01",
+            before="2023-12-31",
         )
 
     # Assertions
@@ -100,6 +103,92 @@ def test_fetch_filings_returns_raw_documents(edgar_ingester, tmp_path):
         "https://www.sec.gov/Archives/edgar/data/320193/000123456723000001/"
         "0001234567-23-000001-index.htm"
     )
+
+
+@pytest.mark.parametrize("relative", [False, True], ids=["explicit", "relative"])
+def test_fetch_filings_filters_cached_filings_before_parsing(edgar_ingester, relative):
+    if relative:
+        end = date.today()
+        start = date(end.year - 2, 1, 1)
+        kwargs = {"years_back": 2}
+        expected_after, expected_before = start.isoformat(), None
+    else:
+        start, end = date(2015, 1, 1), date(2019, 12, 31)
+        expected_after, expected_before = "2015-1-1", datetime(2019, 12, 31, 12)
+        kwargs = {"years_back": 2, "after": expected_after, "before": expected_before}
+
+    cache = edgar_ingester.download_dir / "sec-edgar-filings" / "AAPL" / "10-K"
+    filings = []
+    for index, filed in enumerate(
+        (start - timedelta(days=1), start, end, end + timedelta(days=1)), 1
+    ):
+        directory = cache / f"0001234567-24-{index:06d}"
+        directory.mkdir(parents=True)
+        (directory / "full-submission.txt").write_text(
+            f"<SEC-HEADER>\nFILED AS OF DATE: {filed:%Y%m%d}\n"
+            "CONFORMED PERIOD OF REPORT: 20140930\n</SEC-HEADER>\n"
+        )
+        primary = directory / "primary-document.html"
+        primary.write_text(
+            "<html><body>"
+            + "Synthetic company reporting sample. " * 40
+            + "</body></html>"
+        )
+        filings.append(primary)
+
+    with (
+        patch.object(edgar_ingester.downloader, "get") as download,
+        patch.object(
+            edgar_ingester, "parse_filing", wraps=edgar_ingester.parse_filing
+        ) as parse,
+        patch.object(
+            edgar_ingester, "parse_tables", wraps=edgar_ingester.parse_tables
+        ) as tables,
+    ):
+        results = edgar_ingester.fetch_filings("AAPL", ["10-K"], **kwargs)
+
+    download.assert_called_once_with(
+        "10-K",
+        "AAPL",
+        after=expected_after,
+        before=expected_before,
+        download_details=True,
+    )
+    assert [doc.filing_date for doc in results] == [start, end]
+    assert all(doc.period_of_report == date(2014, 9, 30) for doc in results)
+    assert [call.args[0] for call in parse.call_args_list] == filings[1:3]
+    assert [call.args[0] for call in tables.call_args_list] == filings[1:3]
+    assert all(primary.is_file() for primary in filings)
+
+
+def test_fetch_filings_skips_malformed_cached_accession(edgar_ingester):
+    cache = edgar_ingester.download_dir / "sec-edgar-filings" / "AAPL" / "10-K"
+    malformed = cache / "0001234567-14-000001"
+    malformed.mkdir(parents=True)
+    (malformed / "full-submission.txt").write_text(
+        "<SEC-HEADER>\nFILED AS OF DATE: 20141231\n"
+        "CONFORMED PERIOD OF REPORT: 20141301\n</SEC-HEADER>\n"
+    )
+    (malformed / "primary-document.html").write_text("<html>Truncated</html>")
+
+    valid = cache / "0001234567-15-000002"
+    valid.mkdir()
+    (valid / "full-submission.txt").write_text(
+        "<SEC-HEADER>\nFILED AS OF DATE: 20150101\n"
+        "CONFORMED PERIOD OF REPORT: 20141231\n</SEC-HEADER>\n"
+    )
+    (valid / "primary-document.html").write_text(
+        "<html><body>" + "Synthetic company reporting sample. " * 40 + "</body></html>"
+    )
+
+    with patch.object(edgar_ingester.downloader, "get", return_value=0):
+        results = edgar_ingester.fetch_filings(
+            "AAPL", ["10-K"], after="2015-01-01", before="2019-12-31"
+        )
+
+    assert [
+        (doc.accession_number, doc.filing_date, doc.period_of_report) for doc in results
+    ] == [(valid.name, date(2015, 1, 1), date(2014, 12, 31))]
 
 
 def test_filing_without_sec_header_is_skipped_not_dated_today(edgar_ingester, tmp_path):
