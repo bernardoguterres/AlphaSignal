@@ -8,6 +8,8 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 from sec_edgar_downloader import Downloader
+from sec_edgar_downloader._constants import DEFAULT_AFTER_DATE, DEFAULT_BEFORE_DATE
+from sec_edgar_downloader._utils import validate_and_parse_date
 
 from alphasignal.ingestion import RawDocument
 from alphasignal.ingestion.tables import ExtractedTable, extract_tables
@@ -58,28 +60,24 @@ class EDGARIngester:
         ticker: str,
         filing_types: list[str],
         years_back: int | None = None,
-        after: str | None = None,
-        before: str | None = None,
+        after: str | date | None = None,
+        before: str | date | None = None,
     ) -> list[RawDocument]:
         """Download SEC filings for a ticker.
 
-        Two mutually-usable modes: the default relative window (years_back,
-        computed from today - what every regular ingestion run uses), or an
-        explicit absolute window (after/before, e.g. "2015-01-01"/"2019-12-31"
-        for a historical backfill). SEC EDGAR is a permanent public archive
-        back to the 1990s and the underlying sec-edgar-downloader library
-        already supports both bounds - after/before just wire that through,
-        nothing about EDGAR itself limits how far back this can go.
+        The relative window starts on January 1 of the year selected by
+        years_back. An explicit after date can set a historical window.
+        Both bounds are inclusive and apply to the SEC filing date for
+        downloaded and cached filings.
 
         Args:
             ticker: Stock ticker symbol
             filing_types: List of filing types (e.g., ["10-K", "10-Q"])
             years_back: Number of years back from today to fetch. Ignored if
                 `after` is given.
-            after: Explicit absolute start date (YYYY-MM-DD). Overrides
-                years_back when set.
-            before: Explicit absolute end date (YYYY-MM-DD). Open-ended
-                (fetches up to today) if omitted.
+            after: Explicit start as a YYYY-MM-DD string, date, or datetime.
+                Overrides years_back when set.
+            before: Explicit end in the same formats as after. Defaults to today.
 
         Returns:
             List of RawDocument objects
@@ -121,6 +119,16 @@ class EDGARIngester:
                     logger.warning(f"No filings found for {ticker} {filing_type}")
                     continue
 
+                # Use the same date parsing and defaults as Downloader.get.
+                start_date = max(
+                    DEFAULT_AFTER_DATE, validate_and_parse_date(resolved_after)
+                )
+                end_date = (
+                    DEFAULT_BEFORE_DATE
+                    if before is None
+                    else validate_and_parse_date(before)
+                )
+
                 # Process each filing
                 for filing_dir in sorted(ticker_dir.iterdir()):
                     if not filing_dir.is_dir():
@@ -139,6 +147,23 @@ class EDGARIngester:
 
                     filing_path = filing_files[0]
 
+                    try:
+                        filing_date, period_of_report = self.extract_filing_dates(
+                            filing_dir
+                        )
+                    except ValueError as exc:
+                        logger.warning(
+                            "Skipping %s: invalid SEC header date: %s", filing_dir, exc
+                        )
+                        continue
+                    if filing_date is None:
+                        logger.warning(
+                            f"Skipping {filing_dir}: no FILED AS OF DATE in SEC header"
+                        )
+                        continue
+                    if not start_date <= filing_date <= end_date:
+                        continue
+
                     # Parse the filing
                     text = self.parse_filing(filing_path)
                     if not text:
@@ -152,17 +177,6 @@ class EDGARIngester:
                     # Extract metadata from directory name (accession number)
                     accession_number = filing_dir.name
 
-                    # Extract real filing date and period of report from the SEC header
-                    filing_date, period_of_report = self.extract_filing_dates(
-                        filing_dir
-                    )
-                    if filing_date is None:
-                        # Never invent a date (it used to fall back to today,
-                        # silently misdating the filing).
-                        logger.warning(
-                            f"Skipping {filing_dir}: no FILED AS OF DATE in SEC header"
-                        )
-                        continue
                     cik = self.extract_cik(filing_dir)
 
                     # Create RawDocument
