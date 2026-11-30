@@ -697,18 +697,37 @@ class VectorStore:
         Returns:
             List of (chunk_id, score) tuples, sorted by score descending
         """
+        return [
+            (chunk_id, score)
+            for chunk_id, score, _ in self.search_with_hashes(
+                query_embedding, k, filter_ids
+            )
+        ]
+
+    def search_with_hashes(
+        self,
+        query_embedding: np.ndarray,
+        k: int = 20,
+        filter_ids: set[str] | None = None,
+    ) -> list[tuple[str, float, str]]:
+        """Return (chunk ID, score, content hash) hits from one FAISS snapshot."""
+        # FAISS scores, positions and hashes must come from the same index.
+        # Use only the in-process lock, and release it before SQLite hydration.
+        norm = np.linalg.norm(query_embedding)
+        query_vector = (
+            (query_embedding / (norm + 1e-8)).reshape(1, -1).astype(np.float32)
+        )
+        with self._writer_lock:
+            return self._search(query_vector, k, filter_ids)
+
+    def _search(
+        self, query_vector: np.ndarray, k: int, filter_ids: set[str] | None
+    ) -> list[tuple[str, float, str]]:
         if self.index is None:
             raise RuntimeError("Index not loaded. Call load() first.")
 
-        if len(self.chunk_ids) == 0:
+        if not self.chunk_ids:
             return []
-
-        # Normalize query embedding
-        norm = np.linalg.norm(query_embedding)
-        normalized_query = query_embedding / (norm + 1e-8)
-
-        # Reshape for FAISS
-        query_vector = normalized_query.reshape(1, -1).astype(np.float32)
 
         if filter_ids:
             # Exact search restricted to the filtered vectors. This used to
@@ -743,7 +762,7 @@ class VectorStore:
             # Ensure score is in [0, 1] range (should be for normalized vectors)
             score = float(np.clip(score, 0.0, 1.0))
 
-            results.append((chunk_id, score))
+            results.append((chunk_id, score, self.content_hashes.get(chunk_id, "")))
 
             # Stop once we have enough results
             if len(results) >= k:

@@ -236,4 +236,6 @@ class TestCrossStoreConsistencyAtQueryTime:
         with patch.object(retriever.embedder, "embed_texts", return_value=[_vec(6)]):
             dense_results = retriever._dense_search(_vec(6), k=10)
 
-        assert dense_results == [("aapl_u_0000", pytest.approx(1.0, abs=0.01))]
+        assert dense_results == [
+            ("aapl_u_0000", pytest.approx(1.0, abs=0.01), amended.content_hash)
+        ]
