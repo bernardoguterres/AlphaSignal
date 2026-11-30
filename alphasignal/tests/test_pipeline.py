@@ -1,5 +1,6 @@
 """Tests for the ingestion pipeline orchestration."""
 
+import json
 from dataclasses import replace
 from datetime import date
 from unittest.mock import MagicMock, patch
@@ -11,6 +12,7 @@ from alphasignal.embeddings.cache import EmbeddingCache
 from alphasignal.embeddings.embedder import Embedder
 from alphasignal.ingestion import Chunk, RawArticle, RawDocument
 from alphasignal.ingestion.pipeline import IngestionPipeline, IngestResult
+from alphasignal.ingestion.recovery import pending_batch_path, recover_vector_batch
 from alphasignal.store.metadata_store import MetadataStore
 from alphasignal.store.vector_store import VectorStore
 
@@ -306,6 +308,149 @@ def test_full_ingest_runs_end_to_end_and_returns_counts(pipeline, raw_doc):
     # Data should be immediately queryable after full_ingest completes
     assert pipeline.metadata_store.count() == result.chunks_created
     assert len(pipeline.vector_store) == result.chunks_created
+
+
+@pytest.mark.parametrize("historical", [False, True], ids=["full", "historical"])
+def test_duplicate_filings_embed_and_publish_last_chunk_once(
+    pipeline, raw_doc, historical
+):
+    other = replace(raw_doc, accession_number="0001234567-24-000002")
+    latest = replace(raw_doc, sections={"item_1": "Updated filing disclosure. " * 25})
+    docs = [raw_doc, other, raw_doc, latest]
+    expected = pipeline.chunk_documents([latest, other])
+    hashes = {chunk.chunk_id: chunk.content_hash for chunk in expected}
+
+    def embed_texts(texts):
+        vectors = np.zeros((len(texts), pipeline.vector_store.dim), dtype=np.float32)
+        for vector, text in zip(vectors, texts):
+            vector[0 if text == expected[0].text else 1] = 1
+        return vectors
+
+    def ingest():
+        if historical:
+            return pipeline.ingest_historical_filings(
+                "AAPL", "2024-01-01", "2024-12-31"
+            )
+        return pipeline.full_ingest("AAPL", include_news=False)
+
+    with (
+        patch.object(pipeline.edgar_ingester, "fetch_filings", return_value=docs),
+        patch.object(
+            pipeline.embedder, "embed_texts", side_effect=embed_texts
+        ) as embed,
+    ):
+        first = ingest()
+        generation = pipeline.vector_store.generation
+        repeat = ingest()
+
+    embed.assert_called_once()
+    assert sorted(embed.call_args.args[0]) == sorted(chunk.text for chunk in expected)
+    assert (
+        first == repeat == IngestResult("AAPL", len(hashes), len(hashes), len(hashes))
+    )
+    assert pipeline.metadata_store.get_content_hashes() == hashes
+    restarted = VectorStore(
+        pipeline.vector_store.index_path, dim=pipeline.vector_store.dim
+    )
+    restarted.load()
+    assert restarted.generation == generation == pipeline.vector_store.generation
+    assert len(restarted.chunk_ids) == len(hashes)
+    assert restarted.content_hashes == hashes
+    for chunk in expected:
+        vector = restarted.index.reconstruct(restarted.chunk_ids.index(chunk.chunk_id))
+        np.testing.assert_array_equal(vector, embed_texts([chunk.text])[0])
+    assert not pending_batch_path(restarted).exists()
+
+
+def test_store_chunks_coalesces_before_journaling_or_using_source_ownership(
+    pipeline, raw_doc
+):
+    [latest] = pipeline.chunk_documents([raw_doc])
+    stale = replace(
+        latest, text="Earlier disclosure", content_hash="", source_id="other"
+    )
+    unrelated = replace(latest, chunk_id="other_0000", source_id="other")
+    vectors = pipeline.vector_store
+    vec = np.ones(vectors.dim, dtype=np.float32)
+    pipeline.store_chunks([unrelated], {unrelated.chunk_id: vec})
+
+    with patch.object(vectors, "add", return_value=False):
+        with pytest.raises(RuntimeError, match="publish"):
+            pipeline.store_chunks([stale, latest], {latest.chunk_id: vec})
+    with np.load(pending_batch_path(vectors), allow_pickle=False) as pending:
+        assert pending["ids"].tolist() == [latest.chunk_id]
+        assert pending["hashes"].tolist() == [latest.content_hash]
+    assert pipeline.metadata_store.get_chunk(latest.chunk_id) == latest
+
+    pipeline.store_chunks([latest], {latest.chunk_id: vec})
+    assert vectors.chunk_ids == [unrelated.chunk_id, latest.chunk_id]
+    assert (
+        vectors.content_hashes
+        == pipeline.metadata_store.get_content_hashes()
+        == {
+            latest.chunk_id: latest.content_hash,
+            unrelated.chunk_id: unrelated.content_hash,
+        }
+    )
+    assert not pending_batch_path(vectors).exists()
+
+
+@pytest.mark.parametrize(
+    "mode", ["append", "replacement", "no_receipt", "stale_replacement"]
+)
+def test_recovers_persisted_duplicate_journal_with_exact_hashes(
+    pipeline, raw_doc, mode
+):
+    [new] = pipeline.chunk_documents([raw_doc])
+    old = replace(new, chunk_id="old_0000", text="Old disclosure", content_hash="")
+    other = replace(new, chunk_id="other_0000", source_id="other")
+    vectors = pipeline.vector_store
+    vec = np.zeros(vectors.dim, dtype=np.float32)
+    vec[1] = 1
+    pipeline.store_chunks([old, other], {old.chunk_id: vec, other.chunk_id: vec})
+
+    # The old writer emitted one row per occurrence with the final hash and
+    # embedding for each ID. A stale row for a different ID can only be skipped
+    # in an append batch. A replacement also needs its SQLite receipt.
+    replacement = {}
+    if mode != "append":
+        replacement = {
+            "replacement_id": "legacy-replacement",
+            "orphan_hashes": json.dumps({old.chunk_id: old.content_hash}),
+        }
+    receipt = replacement.get("replacement_id") if mode != "no_receipt" else None
+    pipeline.metadata_store.add_chunks([new], replacement_id=receipt)
+    ids = [new.chunk_id, new.chunk_id]
+    hashes = [new.content_hash, new.content_hash]
+    if mode in {"append", "stale_replacement"}:
+        ids.insert(1, other.chunk_id)
+        hashes.insert(1, old.content_hash)
+    np.savez(
+        pending_batch_path(vectors),
+        ids=ids,
+        hashes=hashes,
+        vectors=[vec] * len(ids),
+        **replacement,
+    )
+
+    restarted = VectorStore(vectors.index_path, dim=vectors.dim)
+    restarted.load()
+    metadata = MetadataStore(pipeline.metadata_store.db_path)
+    replayed = recover_vector_batch(restarted, metadata)
+
+    expected = {other.chunk_id: other.content_hash}
+    if mode != "replacement":
+        expected[old.chunk_id] = old.content_hash
+    if mode in {"append", "replacement"}:
+        expected[new.chunk_id] = new.content_hash
+    assert replayed == int(new.chunk_id in expected)
+    assert len(restarted.chunk_ids) == len(expected)
+    assert restarted.content_hashes == expected
+    expected[new.chunk_id] = new.content_hash
+    assert metadata.get_content_hashes() == expected
+    if receipt:
+        assert not metadata.has_replacement_commit(receipt)
+    assert not pending_batch_path(restarted).exists()
 
 
 def test_ingestion_writers_preserve_metadata_and_vectors(pipeline, raw_doc):
