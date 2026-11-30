@@ -212,7 +212,9 @@ class TestMigratedLegacyVectorExcludedBeforeReingestion:
         with patch.object(retriever.embedder, "embed_texts", return_value=[_vec(3)]):
             dense_results = retriever._dense_search(_vec(3), k=10)
 
-        assert dense_results == [("aapl_x_0000", pytest.approx(1.0, abs=0.01))]
+        assert dense_results == [
+            ("aapl_x_0000", pytest.approx(1.0, abs=0.01), chunk.content_hash)
+        ]
         assert vector_store.content_hashes["aapl_x_0000"] == chunk.content_hash
 
     def test_failed_reingestion_leaves_vector_untrusted(self, tmp_path):
