@@ -71,6 +71,18 @@ class _BM25Snapshot(NamedTuple):
     chunks: dict[str, Chunk]
 
 
+class _FiscalScope(NamedTuple):
+    labels: list[str]
+    ids: set[str]
+    filing_periods: set[tuple[int, str]]
+    requested: list[tuple[int, str]]
+    year_end: tuple[int, int] | None
+
+
+def _is_table(section: str | None) -> bool:
+    return bool(section and section.endswith("_table"))
+
+
 class HybridRetriever:
     """Combines BM25 sparse retrieval and FAISS dense retrieval."""
 
@@ -151,6 +163,12 @@ class HybridRetriever:
     def _period_scope(
         self, query: str, ticker: str | None
     ) -> tuple[list[str], set[str]] | None:
+        scope = self._resolve_period_scope(query, ticker)
+        return (scope.labels, scope.ids) if scope else None
+
+    def _resolve_period_scope(
+        self, query: str, ticker: str | None
+    ) -> _FiscalScope | None:
         """Filing chunks matching the fiscal period(s) the query names.
 
         An annual period selects that fiscal year's 10-K, a quarter its 10-Q
@@ -179,34 +197,23 @@ class HybridRetriever:
             else:
                 labels.append(f"{part}{year}")
         ids = {cid for cid, dt, pe in rows if fiscal_label(dt, pe, fye) in want}
-        return labels, ids
+        return _FiscalScope(labels, ids, want, wanted, fye)
 
-    def _is_table(self, chunk_id: str) -> bool:
-        chunk = self.metadata_store.get_chunk(chunk_id)
-        return bool(chunk and (chunk.section or "").endswith("_table"))
-
-    def _targets(self, query: str, ticker: str | None) -> list[tuple]:
-        """(fiscal_year, part, expected period end) for each period named."""
-        fye = self.fiscal_year_end(ticker)
-        return [
-            (y, p, expected_period_end(y, p, fye))
-            for y, p in requested_periods(query, fye)
-        ]
-
-    def _table_ids(self, ticker: str | None, query: str) -> set[str]:
+    def _table_ids(
+        self,
+        ticker: str | None,
+        year_end: tuple[int, int] | None,
+        periods: set[tuple[int, str]],
+    ) -> set[str]:
         """Table chunks of the filings that can report the requested period:
         its own filing and the next one for the same period (comparative
         columns)."""
-        fye = self.fiscal_year_end(ticker)
-        want = set()
-        for y, p, _ in self._targets(query, ticker):
-            want |= {(y, p), (y + 1, p)}
         return {
             cid
             for cid, dt, pe, sec in self.metadata_store.get_filing_periods(
                 ticker, with_section=True
             )
-            if (sec or "").endswith("_table") and fiscal_label(dt, pe, fye) in want
+            if _is_table(sec) and fiscal_label(dt, pe, year_end) in periods
         }
 
     def _table_lane(
@@ -215,9 +222,11 @@ class HybridRetriever:
         query_embedding,
         ticker,
         table_ids,
+        scope: _FiscalScope,
+        table_periods: set[tuple[int, str]],
         bm25_snapshot,
-        sparse_ids,
         rank_current,
+        current_chunk,
     ):
         """Best table chunks that have a column for the requested period.
 
@@ -232,7 +241,9 @@ class HybridRetriever:
             return [], {}
         k = self.period_candidates * 3
         dense = self._exclude_stale_dense_hits(
-            self.vector_store.search(query_embedding, k=k, filter_ids=table_ids)
+            self.vector_store.search_with_hashes(
+                query_embedding, k=k, filter_ids=table_ids
+            )
         )
         sparse = self._sparse_search(
             query,
@@ -241,8 +252,16 @@ class HybridRetriever:
             restrict_ids=table_ids,
             snapshot=bm25_snapshot,
         )
-        sparse_ids.update(cid for cid, _ in sparse)
-        targets = self._targets(query, ticker)
+        targets = [
+            (y, p, expected_period_end(y, p, scope.year_end))
+            for y, p in scope.requested
+        ]
+
+        def eligible_table(chunk: Chunk) -> bool:
+            return _is_table(chunk.section) and (
+                fiscal_label(chunk.doc_type, chunk.period_end, scope.year_end)
+                in table_periods
+            )
 
         def matched_columns(chunk) -> list[str] | None:
             header = next(
@@ -263,7 +282,7 @@ class HybridRetriever:
             ] or None
 
         kept, cols = [], {}
-        for row in rank_current(self._merge_results(dense, sparse)):
+        for row in rank_current(dense, sparse, eligible_table):
             chunk = row[0]
             match = matched_columns(chunk)
             if match:
@@ -277,17 +296,22 @@ class HybridRetriever:
         # leave only tax or segment tables (development runs, 2026-10-21).
         # Bounded; the row-wise reranker and the reported-basis preference
         # choose among them.
-        fye = self.fiscal_year_end(ticker)
-        own = {(y, p) for y, p, _ in targets}
         reported = []
-        fallback = ((cid, 0.0, 0.0, 0.0) for cid in table_ids - set(cols))
-        for row in rank_current(fallback):
-            chunk = row[0]
-            if _basis_of(chunk.text) != "reported":
+        for cid in table_ids - set(cols):
+            chunk = current_chunk(cid)
+            if (
+                not chunk
+                or not eligible_table(chunk)
+                or _basis_of(chunk.text) != "reported"
+            ):
                 continue
             match = matched_columns(chunk)
             if match:
-                is_own = fiscal_label(chunk.doc_type, chunk.period_end, fye) in own
+                is_own = (
+                    fiscal_label(chunk.doc_type, chunk.period_end, scope.year_end)
+                    in scope.requested
+                )
+                row = (chunk, None, None, 0.0)
                 reported.append(
                     (not is_own, chunk.chunk_index, chunk.chunk_id, row, match)
                 )
@@ -357,7 +381,7 @@ class HybridRetriever:
         ticker_filter: str | None = None,
         date_from: date | None = None,
         date_to: date | None = None,
-    ) -> list[tuple[str, float]]:
+    ) -> list[tuple[str, float, str]]:
         """Perform dense vector search using FAISS.
 
         Args:
@@ -368,7 +392,7 @@ class HybridRetriever:
             date_to: Optional end date filter
 
         Returns:
-            List of (chunk_id, score) tuples
+            List of (chunk_id, score, content_hash) tuples
         """
         # Build filter_ids set if filters are provided
         filter_ids = None
@@ -396,15 +420,17 @@ class HybridRetriever:
                 return []
 
         # Search vector store
-        results = self.vector_store.search(query_embedding, k=k, filter_ids=filter_ids)
+        results = self.vector_store.search_with_hashes(
+            query_embedding, k=k, filter_ids=filter_ids
+        )
         kept = self._exclude_stale_dense_hits(results)
         self.last_diagnostics["dense_raw_hits"] = len(results)
         self.last_diagnostics["dense_excluded_unverified"] = len(results) - len(kept)
         return kept
 
     def _exclude_stale_dense_hits(
-        self, results: list[tuple[str, float]]
-    ) -> list[tuple[str, float]]:
+        self, results: list[tuple[str, float, str]]
+    ) -> list[tuple[str, float, str]]:
         """Exclude a dense hit whose FAISS vector is not verifiably current.
 
         Two distinct cases, both excluded (audit correction, 2026-09-11
@@ -433,12 +459,8 @@ class HybridRetriever:
            They are not: nothing has ever confirmed they were computed
            from the chunk's current (or any specific) text.
 
-        BM25/sparse search is unaffected - it always re-reads current
-        SQLite text directly (see build_bm25_index), so a chunk excluded
-        here can still surface via BM25 on its own merits, just without
-        borrowing similarity evidence from an unverified dense vector
-        (_merge_results treats a chunk_id missing from dense_results as
-        dense_score=0.0, not as a missing/failed lookup).
+        A chunk excluded here can still surface via a BM25 snapshot that
+        matches the hydrated SQLite record.
 
         Idempotent re-ingestion (a real content_hash + a freshly generated
         embedding, via IngestionPipeline.store_chunks) is the repair path
@@ -447,8 +469,7 @@ class HybridRetriever:
         - exclusion is a query-time filter, not a mutation.
         """
         filtered = []
-        for chunk_id, score in results:
-            vector_hash = self.vector_store.content_hashes.get(chunk_id, "")
+        for chunk_id, score, vector_hash in results:
             if not vector_hash:
                 # Never log document text/content - chunk_id and the fact
                 # of unknown provenance are safe, actionable diagnostics;
@@ -462,11 +483,7 @@ class HybridRetriever:
                 )
                 continue
             chunk = self.metadata_store.get_chunk(chunk_id)
-            if (
-                chunk is not None
-                and chunk.content_hash
-                and chunk.content_hash != vector_hash
-            ):
+            if chunk is None or chunk.content_hash != vector_hash:
                 logger.warning(
                     "Excluding chunk_id=%s from dense results: FAISS "
                     "vector content_hash does not match current SQLite "
@@ -475,10 +492,7 @@ class HybridRetriever:
                     chunk_id,
                 )
                 continue
-            dense_hashes = getattr(self._diag, "dense_hashes", None)
-            if dense_hashes is not None:
-                dense_hashes[chunk_id] = vector_hash
-            filtered.append((chunk_id, score))
+            filtered.append((chunk_id, score, vector_hash))
         return filtered
 
     def _sparse_search(
@@ -641,7 +655,6 @@ class HybridRetriever:
         # contributed, so a degraded (sparse-only) run is visible instead of
         # silently presented as "hybrid".
         self.last_diagnostics = {"dense_raw_hits": 0, "dense_excluded_unverified": 0}
-        self._diag.dense_hashes = {}
 
         # Embed query
         query_embedding = self.embedder.embed_texts([query])[0]
@@ -668,64 +681,92 @@ class HybridRetriever:
             date_to=date_to,
             snapshot=bm25_snapshot,
         )
-        sparse_ids = {cid for cid, _ in sparse_results}
         logger.debug(f"Sparse search returned {len(sparse_results)} results")
 
-        # Merge results
-        merged_results = self._merge_results(dense_results, sparse_results)
-        logger.debug(f"Merged to {len(merged_results)} unique chunks")
-
-        # Validate and order candidates before applying the result limits. Keep
-        # period and table priority, but a stale match cannot boost a candidate
-        # over a higher-scoring result in the same lane.
+        # Hydrate after all lane searches, and use the same records for
+        # provenance checks, ranking, and returned citations.
         current_chunks: dict[str, Chunk | None] = {}
 
-        def rank_current(rows):
-            ranked = []
-            for chunk_id, dense_score, sparse_score, hybrid_score in rows:
-                if chunk_id not in current_chunks:
-                    current_chunks[chunk_id] = self.metadata_store.get_chunk(chunk_id)
-                chunk = current_chunks[chunk_id]
-                if not chunk:
-                    logger.warning(f"Chunk {chunk_id} not found in metadata store")
-                    continue
-                if chunk_id in sparse_ids and (
-                    bm25_snapshot is None or bm25_snapshot.chunks.get(chunk_id) != chunk
+        def current_chunk(chunk_id):
+            if chunk_id not in current_chunks:
+                current_chunks[chunk_id] = self.metadata_store.get_chunk(chunk_id)
+            chunk = current_chunks[chunk_id]
+            if chunk is None:
+                return None
+            if ticker and chunk.ticker != ticker:
+                return None
+            if date_from and chunk.date < date_from:
+                return None
+            if date_to and chunk.date > date_to:
+                return None
+            return chunk
+
+        def rank_current(dense, sparse, eligible=None):
+            # Validate each lane's evidence independently before it can affect
+            # score normalization or a candidate cutoff.
+            valid_dense = {}
+            for cid, score, vector_hash in dense:
+                chunk = current_chunk(cid)
+                if (
+                    chunk is not None
+                    and chunk.content_hash == vector_hash
+                    and (eligible is None or eligible(chunk))
                 ):
-                    # Keep a dense match only if it scored the currently stored text.
-                    if not dense_score or (
-                        self._diag.dense_hashes.get(chunk_id) != chunk.content_hash
+                    valid_dense[cid] = score
+
+            valid_sparse = {}
+            if bm25_snapshot is not None:
+                for cid, score in sparse:
+                    chunk = current_chunk(cid)
+                    if (
+                        chunk is not None
+                        and bm25_snapshot.chunks.get(cid) == chunk
+                        and (eligible is None or eligible(chunk))
                     ):
-                        continue
-                    sparse_score = 0.0
-                    hybrid_score = self.dense_weight * dense_score
-                ranked.append((chunk, dense_score, sparse_score, hybrid_score))
-            return sorted(ranked, key=lambda row: row[3], reverse=True)
+                        valid_sparse[cid] = score
+
+            # Keep absent contributions distinct from normalized zero scores.
+            return [
+                (
+                    current_chunks[cid],
+                    dense_score if cid in valid_dense else None,
+                    sparse_score if cid in valid_sparse else None,
+                    hybrid_score,
+                )
+                for cid, dense_score, sparse_score, hybrid_score in self._merge_results(
+                    list(valid_dense.items()), list(valid_sparse.items())
+                )
+            ]
 
         # Period-scoped pass (2026-10): when the question names a fiscal
         # period, also search only the filing(s) for that period and put
         # their best chunks into the reranking pool. Without it, a
         # neighbouring year's near-identical passage (same wording, other
         # numbers) could fill every slot - the period was never consulted.
-        scoped: list[tuple[Chunk, float, float, float]] = []
-        scoped_dense_ids: set[str] = set()
-        scope = None if date_from or date_to else self._period_scope(query, ticker)
+        s_dense, s_sparse = [], []
+        scope = (
+            None if date_from or date_to else self._resolve_period_scope(query, ticker)
+        )
         table_ids: set[str] = set()
+        table_periods: set[tuple[int, str]] = set()
         if self.table_lane and scope:
-            table_ids = self._table_ids(ticker, query)
-        if scope and scope[1]:
-            # with the table lane on, the scoped pass is the prose lane
-            ids = scope[1]
-            if self.table_lane:
-                ids = ids - {
-                    cid
-                    for cid, _, _, sec in self.metadata_store.get_filing_periods(
-                        ticker, with_section=True
-                    )
-                    if (sec or "").endswith("_table")
-                }
+            table_periods = set(scope.requested) | {
+                (y + 1, p) for y, p in scope.requested
+            }
+            table_ids = self._table_ids(ticker, scope.year_end, table_periods)
+        ids = scope.ids if scope else set()
+        if ids and self.table_lane:
+            # With the table lane on, the scoped pass is the prose lane.
+            ids = ids - {
+                cid
+                for cid, _, _, sec in self.metadata_store.get_filing_periods(
+                    ticker, with_section=True
+                )
+                if _is_table(sec)
+            }
+        if ids:
             s_dense = self._exclude_stale_dense_hits(
-                self.vector_store.search(
+                self.vector_store.search_with_hashes(
                     query_embedding, k=self.period_candidates, filter_ids=ids
                 )
             )
@@ -736,32 +777,49 @@ class HybridRetriever:
                 restrict_ids=ids,
                 snapshot=bm25_snapshot,
             )
-            sparse_ids.update(cid for cid, _ in s_sparse)
-            scoped = rank_current(self._merge_results(s_dense, s_sparse))[
-                : self.period_candidates
-            ]
-            scoped_dense_ids = {cid for cid, _ in s_dense}
-
-        lane_tables: list[tuple[Chunk, float, float, float]] = []
+        lane_tables = []
         match_cols: dict[str, list[str]] = {}
         if self.table_lane and scope:
-            # Prose lane: the scoped pass above searched prose only; tables
-            # compete in their own lane (they used to take the scoped slots
-            # useful prose needed) and leave the unscoped pool.
-            merged_results = [x for x in merged_results if not self._is_table(x[0])]
             lane_tables, match_cols = self._table_lane(
                 query,
                 query_embedding,
                 ticker,
                 table_ids,
+                scope,
+                table_periods,
                 bm25_snapshot,
-                sparse_ids,
                 rank_current,
+                current_chunk,
             )
 
+        scoped = []
+        if scope and ids:
+
+            def eligible_scoped(chunk: Chunk) -> bool:
+                return fiscal_label(
+                    chunk.doc_type, chunk.period_end, scope.year_end
+                ) in scope.filing_periods and (
+                    not self.table_lane or not _is_table(chunk.section)
+                )
+
+            scoped = rank_current(s_dense, s_sparse, eligible_scoped)[
+                : self.period_candidates
+            ]
+        merged_results = rank_current(dense_results, sparse_results)
+        dense_ids = {
+            chunk.chunk_id for chunk, score, _, _ in merged_results if score is not None
+        }
+        sparse_ids = {
+            chunk.chunk_id for chunk, _, score, _ in merged_results if score is not None
+        }
+        if self.table_lane and scope:
+            # Table candidates compete in their own lane, outside the unscoped pool.
+            merged_results = [
+                row for row in merged_results if not _is_table(row[0].section)
+            ]
         candidates = (
             candidate
-            for lane in (scoped, lane_tables, rank_current(merged_results))
+            for lane in (scoped, lane_tables, merged_results)
             for candidate in lane
         )
 
@@ -775,6 +833,7 @@ class HybridRetriever:
         seen_ids: set[str] = set()
         seen_hashes: set[str] = set()
         duplicates = 0
+        results_from_dense = 0
         limit = top_k + len(scoped) + len(lane_tables)
         for chunk, dense_score, sparse_score, hybrid_score in candidates:
             if len(retrieved_chunks) >= limit:
@@ -797,8 +856,8 @@ class HybridRetriever:
                 section=chunk.section,
                 date=chunk.date,
                 url=chunk.url,
-                dense_score=dense_score,
-                sparse_score=sparse_score,
+                dense_score=0.0 if dense_score is None else dense_score,
+                sparse_score=0.0 if sparse_score is None else sparse_score,
                 hybrid_score=hybrid_score,
                 final_score=None,  # Will be set by reranker
                 accession_number=chunk.accession_number,
@@ -809,11 +868,11 @@ class HybridRetriever:
             retrieved_chunk.header = source_header(
                 retrieved_chunk, self.fiscal_year_end(chunk.ticker)
             )
-            if self.table_lane and (chunk.section or "").endswith("_table"):
+            if self.table_lane and _is_table(chunk.section):
                 retrieved_chunk.lane = "table"
                 retrieved_chunk.basis = _basis_of(chunk.text)
                 retrieved_chunk.match_columns = match_cols.get(chunk.chunk_id, [])
-                if retrieved_chunk.match_columns:
+                if scope and retrieved_chunk.match_columns:
                     retrieved_chunk.header += (
                         "; column(s) for the requested period: "
                         + " | ".join(retrieved_chunk.match_columns)
@@ -821,39 +880,38 @@ class HybridRetriever:
                     own = fiscal_label(
                         chunk.doc_type,
                         chunk.period_end,
-                        self.fiscal_year_end(chunk.ticker),
+                        scope.year_end,
                     )
-                    if own and own not in {
-                        (y, p) for y, p, _ in self._targets(query, ticker)
-                    }:
+                    if own and own not in scope.requested:
                         retrieved_chunk.header += (
                             " (a comparative column: the figure describes the "
                             "requested period but comes from this later filing)"
                         )
             retrieved_chunks.append(retrieved_chunk)
+            results_from_dense += dense_score is not None
 
-        dense_ids = {cid for cid, _ in dense_results}
+        self.last_diagnostics["dense_excluded_unverified"] += sum(
+            current_chunks[cid] is None
+            or current_chunks[cid].content_hash != vector_hash
+            for cid, _, vector_hash in dense_results
+        )
         self._diag.trace = {
-            "dense": [cid for cid, _ in dense_results],
-            "sparse": [cid for cid, _ in sparse_results],
+            "dense": [cid for cid, _, _ in dense_results if cid in dense_ids],
+            "sparse": [cid for cid, _ in sparse_results if cid in sparse_ids],
             "candidates": [c.chunk_id for c in retrieved_chunks],
             "period_scoped": [chunk.chunk_id for chunk, *_ in scoped],
             "table_lane": [chunk.chunk_id for chunk, *_ in lane_tables],
         }
         self.last_diagnostics.update(
             {
-                "dense_hits": len(dense_results),
-                "sparse_hits": len(sparse_results),
-                "overlap": len(dense_ids & {cid for cid, _ in sparse_results}),
-                "results_from_dense": sum(
-                    1
-                    for c in retrieved_chunks
-                    if c.chunk_id in dense_ids or c.chunk_id in scoped_dense_ids
-                ),
+                "dense_hits": len(dense_ids),
+                "sparse_hits": len(sparse_ids),
+                "overlap": len(dense_ids & sparse_ids),
+                "results_from_dense": results_from_dense,
                 "duplicates_collapsed": duplicates,
-                "mode": "hybrid" if dense_results else "sparse_only",
+                "mode": "hybrid" if dense_ids or results_from_dense else "sparse_only",
                 "period_scope": (
-                    {"periods": scope[0], "filing_chunks": len(scope[1])}
+                    {"periods": scope.labels, "filing_chunks": len(scope.ids)}
                     if scope
                     else None
                 ),

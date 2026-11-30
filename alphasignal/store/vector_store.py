@@ -6,8 +6,8 @@ import logging
 import re
 from contextlib import contextmanager
 from functools import wraps
-from threading import RLock
 from pathlib import Path
+from threading import Condition, RLock, get_ident
 
 import faiss
 import numpy as np
@@ -67,22 +67,47 @@ class VectorStore:
         self.generation: int = -1
         self._loaded_manifest: dict | None = None
         self._writer_lock = RLock()
-        self._writing = False
+        self._reader_condition = Condition()
+        self._active_readers = 0
+        self._writer_thread: int | None = None
 
     @contextmanager
     def writer(self):
         """Serialize mutations and generation cleanup across threads and processes."""
         with self._writer_lock:
-            if self._writing:
+            if self._writer_thread is not None:
                 yield
                 return
             with (self.index_path / ".writer.lock").open("a") as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX)
-                self._writing = True
                 try:
+                    # Block new readers before draining existing FAISS reads.
+                    with self._reader_condition:
+                        self._writer_thread = get_ident()
+                        self._reader_condition.wait_for(
+                            lambda: self._active_readers == 0
+                        )
                     yield
                 finally:
-                    self._writing = False
+                    with self._reader_condition:
+                        self._writer_thread = None
+                        self._reader_condition.notify_all()
+
+    @contextmanager
+    def _reader(self):
+        thread = get_ident()
+        with self._reader_condition:
+            # The writer may read its own state inside a nested operation.
+            while self._writer_thread is not None and self._writer_thread != thread:
+                self._reader_condition.wait()
+            self._active_readers += 1
+        try:
+            yield
+        finally:
+            with self._reader_condition:
+                self._active_readers -= 1
+                if self._active_readers == 0 and self._writer_thread is not None:
+                    self._reader_condition.notify_all()
 
     def _refresh_writer_snapshot(self):
         if self._read_manifest(strict=True) != self._loaded_manifest:
@@ -697,18 +722,38 @@ class VectorStore:
         Returns:
             List of (chunk_id, score) tuples, sorted by score descending
         """
+        return [
+            (chunk_id, score)
+            for chunk_id, score, _ in self.search_with_hashes(
+                query_embedding, k, filter_ids
+            )
+        ]
+
+    def search_with_hashes(
+        self,
+        query_embedding: np.ndarray,
+        k: int = 20,
+        filter_ids: set[str] | None = None,
+    ) -> list[tuple[str, float, str]]:
+        """Return (chunk ID, score, content hash) hits from one FAISS snapshot."""
+        # FAISS scores, positions and hashes must come from the same index.
+        # Keep the reader slot through result construction and release it
+        # before the caller hydrates the hits.
+        norm = np.linalg.norm(query_embedding)
+        query_vector = (
+            (query_embedding / (norm + 1e-8)).reshape(1, -1).astype(np.float32)
+        )
+        with self._reader():
+            return self._search(query_vector, k, filter_ids)
+
+    def _search(
+        self, query_vector: np.ndarray, k: int, filter_ids: set[str] | None
+    ) -> list[tuple[str, float, str]]:
         if self.index is None:
             raise RuntimeError("Index not loaded. Call load() first.")
 
-        if len(self.chunk_ids) == 0:
+        if not self.chunk_ids:
             return []
-
-        # Normalize query embedding
-        norm = np.linalg.norm(query_embedding)
-        normalized_query = query_embedding / (norm + 1e-8)
-
-        # Reshape for FAISS
-        query_vector = normalized_query.reshape(1, -1).astype(np.float32)
 
         if filter_ids:
             # Exact search restricted to the filtered vectors. This used to
@@ -743,7 +788,7 @@ class VectorStore:
             # Ensure score is in [0, 1] range (should be for normalized vectors)
             score = float(np.clip(score, 0.0, 1.0))
 
-            results.append((chunk_id, score))
+            results.append((chunk_id, score, self.content_hashes.get(chunk_id, "")))
 
             # Stop once we have enough results
             if len(results) >= k:
@@ -763,6 +808,5 @@ class VectorStore:
 
     def __len__(self) -> int:
         """Return number of vectors in the index."""
-        if self.index is None:
-            return 0
-        return self.index.ntotal
+        with self._reader():
+            return 0 if self.index is None else self.index.ntotal
