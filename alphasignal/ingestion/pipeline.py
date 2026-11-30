@@ -27,6 +27,11 @@ from .recovery import (
 logger = logging.getLogger(__name__)
 
 
+def _deduplicate_chunks(chunks: list[Chunk]) -> list[Chunk]:
+    """Keep the last chunk for each ID, matching SQLite's upsert semantics."""
+    return list({chunk.chunk_id: chunk for chunk in chunks}.values())
+
+
 @dataclass
 class IngestResult:
     """Result of full ingestion pipeline."""
@@ -310,7 +315,7 @@ class IngestionPipeline:
         upsert/add did).
 
         Args:
-            chunks: List of Chunk objects
+            chunks: List of Chunk objects. The last chunk for each ID wins.
             embeddings: Dictionary mapping chunk_id → embedding
             source_prefixes: Optional explicit set of source-document
                 prefixes to check for orphans, in addition to whatever
@@ -331,6 +336,7 @@ class IngestionPipeline:
             self._store_chunks(chunks, embeddings, source_prefixes)
 
     def _store_chunks(self, chunks, embeddings, source_prefixes):
+        chunks = _deduplicate_chunks(chunks)
         new_chunk_ids = {chunk.chunk_id for chunk in chunks}
 
         # Orphan detection: for every source document considered this run,
@@ -435,7 +441,7 @@ class IngestionPipeline:
         )
         doc_chunks = self.chunk_documents(raw_docs)
         article_chunks = self.chunk_articles(articles)
-        chunks = doc_chunks + article_chunks
+        chunks = _deduplicate_chunks(doc_chunks + article_chunks)
 
         source_prefixes = {self.chunker.document_source_prefix(d) for d in raw_docs} | {
             self.chunker.article_source_prefix(a) for a in articles
@@ -505,7 +511,7 @@ class IngestionPipeline:
             ticker=ticker, filing_types=filing_types, after=after, before=before
         )
 
-        chunks = self.chunk_documents(raw_docs)
+        chunks = _deduplicate_chunks(self.chunk_documents(raw_docs))
         source_prefixes = {self.chunker.document_source_prefix(d) for d in raw_docs}
         embeddings = self.embedder.embed_chunks(chunks)
         self.store_chunks(chunks, embeddings, source_prefixes=source_prefixes)
