@@ -98,9 +98,14 @@ def recover_vector_batch(vector_store: VectorStore, metadata: MetadataStore) -> 
             path.unlink()
             return 0
 
-        eligible_ids = [ids[i] for i in matching]
+        # Older journals could repeat IDs. After checking eligibility, keep
+        # the last matching row per ID so FAISS receives each ID only once.
+        last_matching = {ids[i]: i for i in matching}
+        matching = list(last_matching.values())
         if matching and not vector_store.add(
-            vectors[matching], eligible_ids, {ids[i]: hashes[i] for i in matching}
+            vectors[matching],
+            list(last_matching),
+            {ids[i]: hashes[i] for i in matching},
         ):
             raise RuntimeError("Could not publish pending ingestion vectors")
         if replacement_id:
