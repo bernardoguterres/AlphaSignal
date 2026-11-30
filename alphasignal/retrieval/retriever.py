@@ -69,6 +69,7 @@ class _BM25Snapshot(NamedTuple):
     index: BM25Okapi
     chunk_ids: list[str]
     chunks: dict[str, Chunk]
+    publication_key: tuple[int, str | None]
 
 
 class _FiscalScope(NamedTuple):
@@ -125,6 +126,7 @@ class HybridRetriever:
 
         # BM25 index (built on demand)
         self._bm25: _BM25Snapshot | None = None
+        self._bm25_lock = threading.Lock()
         self._diag = threading.local()
         self.last_diagnostics = {}
 
@@ -150,15 +152,18 @@ class HybridRetriever:
         10-K period of report; None when no 10-K period is stored."""
         if not ticker:
             return None
-        if ticker not in self._fye_cache:
+        # A concurrent rebuild replaces the cache. Finish this lookup in
+        # the dictionary it started with.
+        cache = self._fye_cache
+        if ticker not in cache:
             ends = [
                 pe
                 for _, dt, pe in self.metadata_store.get_filing_periods(ticker)
                 if dt == "10-K"
             ]
             latest = max(ends) if ends else None
-            self._fye_cache[ticker] = (latest.month, latest.day) if latest else None
-        return self._fye_cache[ticker]
+            cache[ticker] = (latest.month, latest.day) if latest else None
+        return cache[ticker]
 
     def _period_scope(
         self, query: str, ticker: str | None
@@ -329,25 +334,25 @@ class HybridRetriever:
 
     def build_bm25_index(self):
         """Build BM25 index from all chunks in metadata store."""
+        with self._bm25_lock:
+            self._build_bm25_index()
+
+    def _build_bm25_index(self):
+        # Capture the publication key before reading SQLite so a publication
+        # during the build can trigger a rebuild on the next query.
+        publication_key = self.vector_store.publication_key
         logger.info("Building BM25 index from metadata store...")
-        self._fye_cache.clear()
-
-        # Get all chunk IDs
-        all_chunk_ids = self.metadata_store.get_all_chunk_ids()
-
-        if not all_chunk_ids:
-            logger.warning("No chunks found in metadata store")
-            self._bm25 = None
-            return
 
         # Retrieve all chunks
         chunks = []
-        for chunk_id in all_chunk_ids:
+        for chunk_id in self.metadata_store.get_all_chunk_ids():
             chunk = self.metadata_store.get_chunk(chunk_id)
             if chunk:
                 chunks.append(chunk)
 
+        self._fye_cache = {}
         if not chunks:
+            logger.warning("No chunks found in metadata store")
             self._bm25 = None
             return
         # Publish the ranking index and the corresponding records together.
@@ -355,9 +360,26 @@ class HybridRetriever:
             BM25Okapi([self._tokenize(chunk.text) for chunk in chunks]),
             [chunk.chunk_id for chunk in chunks],
             {chunk.chunk_id: chunk for chunk in chunks},
+            publication_key,
         )
 
         logger.info(f"Built BM25 index with {len(chunks)} chunks")
+
+    def _bm25_for_query(self) -> _BM25Snapshot | None:
+        snapshot = self._bm25
+        if (
+            snapshot is not None
+            and snapshot.publication_key == self.vector_store.publication_key
+        ):
+            return snapshot
+        with self._bm25_lock:
+            snapshot = self._bm25
+            if (
+                snapshot is None
+                or snapshot.publication_key != self.vector_store.publication_key
+            ):
+                self._build_bm25_index()
+            return self._bm25
 
     @property
     def bm25_index(self) -> BM25Okapi | None:
@@ -659,6 +681,8 @@ class HybridRetriever:
         # Embed query
         query_embedding = self.embedder.embed_texts([query])[0]
 
+        self.vector_store.refresh_published_generation()
+
         # Perform dense search
         dense_results = self._dense_search(
             query_embedding,
@@ -670,9 +694,7 @@ class HybridRetriever:
         logger.debug(f"Dense search returned {len(dense_results)} results")
 
         # Perform sparse search
-        if self._bm25 is None:
-            self.build_bm25_index()
-        bm25_snapshot = self._bm25
+        bm25_snapshot = self._bm25_for_query()
         sparse_results = self._sparse_search(
             query,
             k=self.sparse_candidates,

@@ -147,6 +147,61 @@ class TestGenerationActivationFailures:
         assert _manifest(index_path) == manifest_before
         assert store.generation == gen0
 
+    @pytest.mark.parametrize(
+        "publish_succeeds", [False, True], ids=["interrupted", "published"]
+    )
+    def test_publication_after_falling_back(
+        self, tmp_path, monkeypatch, publish_succeeds
+    ):
+        writer = VectorStore(str(tmp_path), dim=DIM)
+        writer.load()
+        vector = _vec(0)
+        assert writer.add(np.array([vector]), ["a"], {"a": "original"})
+        assert writer.add(np.array([vector]), ["a"], {"a": "amended"})
+        manifest_path = tmp_path / "manifest.json"
+        manifest_before = manifest_path.read_bytes()
+        broken_index = tmp_path / "index.g1.faiss"
+        broken_index_before = broken_index.read_bytes()
+        missing_ids = tmp_path / "chunk_ids.g1.json"
+        missing_ids.unlink()
+
+        reader = VectorStore(str(tmp_path), dim=DIM)
+        reader.load()
+        writer.load()
+        assert reader.generation == writer.generation == 0
+        original_hit = [("a", 1.0, "original")]
+        assert reader.search_with_hashes(vector) == original_hit
+
+        real_replace = Path.replace
+
+        def replace_path(source, target):
+            if target == manifest_path and not publish_succeeds:
+                raise OSError("interrupted manifest replacement")
+            return real_replace(source, target)
+
+        monkeypatch.setattr(Path, "replace", replace_path)
+        assert (
+            writer.add(np.array([_vec(1)]), ["a"], {"a": "repaired"})
+            is publish_succeeds
+        )
+        reader.refresh_published_generation()
+
+        if publish_succeeds:
+            assert reader.search_with_hashes(vector) == [("a", 0.0, "repaired")]
+            manifest = _manifest(tmp_path)
+            assert reader.generation == writer.generation == manifest["generation"] == 2
+            assert manifest["previous_generation"] == 0
+            assert (tmp_path / "index.g0.faiss").exists()
+            assert (tmp_path / "chunk_ids.g0.json").exists()
+        else:
+            assert manifest_path.read_bytes() == manifest_before
+            assert reader.search_with_hashes(vector) == original_hit
+            assert reader.generation == writer.generation == 0
+            assert broken_index.read_bytes() == broken_index_before
+            assert not missing_ids.exists()
+            assert (tmp_path / "index.g2.faiss").exists()
+            assert (tmp_path / "chunk_ids.g2.json").exists()
+
     def test_restart_with_incomplete_new_generation_and_valid_previous(self, tmp_path):
         """Simulates exactly the state test_failure_after_metadata_before_
         manifest_activation leaves behind, but from a FRESH process (new

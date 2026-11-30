@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from functools import wraps
 from pathlib import Path
 from threading import Condition, RLock, get_ident
+from uuid import uuid4
 
 import faiss
 import numpy as np
@@ -62,14 +63,24 @@ class VectorStore:
         # chunk_id's position. "" means unknown/untrusted provenance (a
         # migrated-from-legacy or otherwise hash-never-recorded entry).
         self.content_hashes: dict[str, str] = {}
-        # -1 = nothing persisted yet (fresh store); save() always writes
-        # generation (self.generation + 1).
-        self.generation: int = -1
+        # Keep the active generation and publication ID together so readers
+        # can capture their identity while another thread activates a pair.
+        self._publication_key: tuple[int, str | None] = (-1, None)
         self._loaded_manifest: dict | None = None
         self._writer_lock = RLock()
         self._reader_condition = Condition()
         self._active_readers = 0
         self._writer_thread: int | None = None
+
+    @property
+    def generation(self) -> int:
+        """Active generation number, or -1 if nothing has been persisted."""
+        return self._publication_key[0]
+
+    @property
+    def publication_key(self) -> tuple[int, str | None]:
+        """Active generation and its optional manifest publication ID."""
+        return self._publication_key
 
     @contextmanager
     def writer(self):
@@ -113,6 +124,31 @@ class VectorStore:
         if self._read_manifest(strict=True) != self._loaded_manifest:
             self.load()
 
+    def _pending_publication(self) -> dict | None:
+        manifest = self._read_manifest()
+        if manifest is None:
+            return None
+        generation = manifest["generation"]
+        if type(generation) is not int or generation < 0:
+            return None
+        if manifest == self._loaded_manifest and generation == self.generation:
+            return None
+        return manifest
+
+    def refresh_published_generation(self) -> None:
+        """Adopt a complete publication from another store before taking a reader slot."""
+        if self._pending_publication() is None:
+            return
+
+        # A publisher may advance and clean up generations while we wait for
+        # the lock. Re-read the manifest with publication and cleanup paused.
+        with self.writer():
+            manifest = self._pending_publication()
+            if manifest is not None and self._try_activate_generation(
+                manifest["generation"], manifest
+            ):
+                self._loaded_manifest = manifest
+
     def _create_index(self) -> faiss.Index:
         """Create a fresh FAISS index.
 
@@ -125,7 +161,7 @@ class VectorStore:
         self.index = self._create_index()
         self.chunk_ids = []
         self.content_hashes = {}
-        self.generation = -1
+        self._publication_key = (-1, None)
 
     # --- generation-numbered file paths -----------------------------------
 
@@ -220,7 +256,10 @@ class VectorStore:
         self.index = index
         self.chunk_ids = chunk_ids
         self.content_hashes = content_hashes
-        self.generation = generation
+        publication_id = None
+        if manifest is not None and manifest["generation"] == generation:
+            publication_id = manifest.get("publication_id")
+        self._publication_key = (generation, publication_id)
         return True
 
     def _read_manifest(self, *, strict: bool = False) -> dict | None:
@@ -295,7 +334,7 @@ class VectorStore:
         self.index = index
         self.chunk_ids = chunk_ids
         self.content_hashes = content_hashes
-        self.generation = -1  # forces save() below to write generation 0
+        self._publication_key = (-1, None)  # forces save() to write generation 0
 
         self.save()
         if self.generation != -1:
@@ -341,8 +380,7 @@ class VectorStore:
                     f"FAISS index generation {generation} failed validation; "
                     f"recovered previous generation {previous} instead. The "
                     "invalid generation's files are left on disk for "
-                    "inspection - the next successful save() will overwrite "
-                    "them."
+                    "inspection until the next successful save()."
                 )
                 return
 
@@ -373,22 +411,30 @@ class VectorStore:
         them back, and only then atomically replaces manifest.json to point
         at the new generation - the ONE atomic operation that changes what
         "current" means. If anything before that point fails, the
-        previously active generation is untouched and remains current; if
-        it fails after, the new generation is simply not yet referenced by
-        anything and is inert. Re-running ingestion is the recovery path
-        for whatever didn't make it to the newly active generation.
+        active snapshot remains available and any newly written files stay
+        unpublished. Re-running ingestion is the recovery path for whatever
+        didn't make it to the newly active generation.
         """
         if self.index is None:
             logger.warning("No index to save")
             return
 
-        if self._read_manifest(strict=True) != self._loaded_manifest:
+        manifest = self._read_manifest(strict=True)
+        if manifest != self._loaded_manifest:
             raise RuntimeError(
                 "Vector store advanced since it was loaded; reload before saving"
             )
 
         try:
-            new_generation = self.generation + 1
+            active_generation = self.generation
+            new_generation = active_generation + 1
+            # Recovery may have loaded an older snapshot. Reserve every
+            # generation the manifest still references until activation.
+            if manifest is not None:
+                for field in ("generation", "previous_generation"):
+                    referenced_generation = manifest.get(field)
+                    if type(referenced_generation) is int:
+                        new_generation = max(new_generation, referenced_generation + 1)
             index_file = self._gen_index_path(new_generation)
             ids_file = self._gen_ids_path(new_generation)
             tmp_index_file = index_file.with_name(index_file.name + ".tmp")
@@ -424,8 +470,9 @@ class VectorStore:
 
             new_manifest = {
                 "generation": new_generation,
+                "publication_id": uuid4().hex,
                 "previous_generation": (
-                    self.generation if self.generation >= 0 else None
+                    active_generation if active_generation >= 0 else None
                 ),
                 "vector_count": self.index.ntotal,
                 "dim": self.dim,
@@ -438,10 +485,9 @@ class VectorStore:
             # fail or be interrupted without this ever being reached.
             tmp_manifest_path.replace(self._manifest_path())
 
-            activated_generation = self.generation
-            self.generation = new_generation
+            self._publication_key = (new_generation, new_manifest["publication_id"])
             self._loaded_manifest = new_manifest
-            self._cleanup_old_generations({new_generation, activated_generation})
+            self._cleanup_old_generations({new_generation, active_generation})
 
             logger.info(
                 f"Saved {len(self.chunk_ids)} vectors to disk "

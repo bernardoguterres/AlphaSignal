@@ -9,7 +9,9 @@ import pytest
 
 from alphasignal.generation import GenerationResult
 from alphasignal.ingestion import Chunk
-from alphasignal.tests.test_api import client  # noqa: F401
+from alphasignal.tests import test_api
+
+client = test_api.client
 
 
 @pytest.mark.parametrize("during_query", [False, True])
@@ -158,9 +160,10 @@ def test_stale_sparse_score_does_not_displace_rank_20(client, monkeypatch):
     vectors[old.chunk_id] = vec(0.6)
     pipeline.store_chunks([old, *other], vectors)
     state.retriever.build_bm25_index()
-    # A separate writer can finish ingestion while this query worker keeps
-    # its BM25 snapshot. Model that boundary with the normal ingestion storage
-    # call, which publishes coherent new SQLite and FAISS records.
+    # An in-flight query can hold a BM25 snapshot across a publication.
+    # Keep that snapshot for ranking after the new SQLite and FAISS records
+    # have been published.
+    stale_snapshot = state.retriever._bm25_for_query()
     pipeline.store_chunks([replacement], {replacement.chunk_id: vec(0.6)})
     assert (
         pipeline.vector_store.content_hashes[old.chunk_id] == replacement.content_hash
@@ -168,6 +171,7 @@ def test_stale_sparse_score_does_not_displace_rank_20(client, monkeypatch):
     assert state.retriever.bm25_chunks[old.chunk_id].text == old.text
 
     with (
+        patch.object(state.retriever, "_bm25_for_query", return_value=stale_snapshot),
         patch.object(pipeline.embedder, "embed_texts", return_value=[vec(1)]),
         patch.object(
             state.reranker, "rerank", side_effect=lambda query, chunks, **kw: chunks
