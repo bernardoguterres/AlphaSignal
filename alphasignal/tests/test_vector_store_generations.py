@@ -7,11 +7,14 @@ pair, and never a silently-guessed-compatible corrupt one.
 """
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Barrier, BrokenBarrierError, Event, get_ident
 from unittest.mock import patch
 
 import faiss
 import numpy as np
+import pytest
 
 from alphasignal.store.vector_store import VectorStore
 
@@ -354,3 +357,106 @@ def test_long_lived_writers_preserve_each_others_vectors(tmp_path):
     reader.load()
     assert reader.chunk_ids == ["second"]
     assert reader.generation == 2
+
+
+def test_faiss_searches_overlap_on_the_same_index(tmp_path, monkeypatch):
+    store = VectorStore(str(tmp_path), dim=DIM)
+    store.load()
+    assert store.add(np.array([_vec(0), _vec(1)]), ["a", "b"], {"a": "h1", "b": "h2"})
+    rendezvous = Barrier(2, timeout=5)
+    native_search = store.index.search
+
+    def synchronized_search(*args, **kwargs):
+        try:
+            rendezvous.wait()
+        except BrokenBarrierError:
+            pytest.fail("Two readers could not enter FAISS search concurrently")
+        return native_search(*args, **kwargs)
+
+    monkeypatch.setattr(store.index, "search", synchronized_search)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        unfiltered = pool.submit(store.search_with_hashes, _vec(0), 1)
+        filtered = pool.submit(store.search_with_hashes, _vec(1), 1, {"b"})
+        assert unfiltered.result(timeout=10) == [("a", 1.0, "h1")]
+        assert filtered.result(timeout=10) == [("b", 1.0, "h2")]
+
+
+@pytest.mark.parametrize("publish_succeeds", [True, False])
+def test_faiss_readers_straddle_vector_publication(
+    tmp_path, monkeypatch, publish_succeeds
+):
+    store = VectorStore(str(tmp_path), dim=DIM)
+    store.load()
+    assert store.add(np.array([_vec(0), _vec(2)]), ["a", "b"], {"a": "h1", "b": "h2"})
+    old_hit = [("a", 1.0, "h1")]
+    first_search_scored = Event()
+    finish_first_search = Event()
+    writer_waiting = Event()
+    late_reader_waiting = Event()
+    saving = Event()
+    finish_save = Event()
+    writer_thread = None
+
+    native_search = store.index.search
+    write_index = faiss.write_index
+    wait = store._reader_condition.wait
+
+    def pause_after_scoring(*args, **kwargs):
+        result = native_search(*args, **kwargs)
+        if not first_search_scored.is_set():
+            first_search_scored.set()
+            assert finish_first_search.wait(10)
+        return result
+
+    def observe_wait(timeout=None):
+        event = writer_waiting if get_ident() == writer_thread else late_reader_waiting
+        event.set()
+        notified = wait(10 if timeout is None else timeout)
+        assert notified, "Timed out waiting for FAISS access"
+        return notified
+
+    def pause_save(*args, **kwargs):
+        saving.set()
+        assert finish_save.wait(10)
+        if not publish_succeeds:
+            raise OSError("simulated publication failure")
+        return write_index(*args, **kwargs)
+
+    def search():
+        return store.search_with_hashes(_vec(0), 1, {"a"})
+
+    def replace():
+        nonlocal writer_thread
+        writer_thread = get_ident()
+        with store.writer():
+            assert search() == old_hit
+            return store.add(np.array([_vec(1)]), ["a"], {"a": "h3"})
+
+    monkeypatch.setattr(store.index, "search", pause_after_scoring)
+    monkeypatch.setattr(store._reader_condition, "wait", observe_wait)
+    monkeypatch.setattr(faiss, "write_index", pause_save)
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        try:
+            first = pool.submit(search)
+            assert first_search_scored.wait(10)
+            replacement = pool.submit(replace)
+            assert writer_waiting.wait(10)
+            late = pool.submit(search)
+            assert late_reader_waiting.wait(10)
+
+            finish_first_search.set()
+            assert first.result(timeout=10) == old_hit
+            assert saving.wait(10)
+            with store._reader_condition:
+                late_reader_waiting.clear()
+                store._reader_condition.notify_all()
+            assert late_reader_waiting.wait(10), "Reader did not wait during save"
+
+            finish_save.set()
+            assert replacement.result(timeout=10) is publish_succeeds
+            expected_hit = [("a", 0.0, "h3")] if publish_succeeds else old_hit
+            assert late.result(timeout=10) == expected_hit
+        finally:
+            finish_first_search.set()
+            finish_save.set()
