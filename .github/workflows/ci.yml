@@ -30,6 +30,9 @@ jobs:
         # Fetch this public, hash-verified asset before the guard is installed.
         run: python -c "import tiktoken; tiktoken.get_encoding('cl100k_base')"
 
+      - name: Verify archived evaluation provenance offline
+        run: python evaluation/verify_archived_paid_claims.py
+
       - name: Run tests
         run: pytest alphasignal/tests/ -v --tb=short --cov=alphasignal --cov-report=term-missing
         env:
