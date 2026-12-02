@@ -15,6 +15,8 @@ limit, no document identity, an in-memory-only cache and sequential calls):
   first for filings); the ticker score is the mean of the most recent
   `max_documents` document scores weighted by confidence x recency
   (half-life `half_life_days`, default 7).
+* Identical news excerpts under different URLs count once. Keep the earliest
+  dated copy in the requested evidence so republication cannot refresh it.
 * Evidence check: the model must quote its key phrases verbatim from the
   text; a result whose quotes are not found in the chunk is marked
   unreliable (blunts prompt-injected "score = 1" text and hallucinated
@@ -290,6 +292,25 @@ Quote substantive evidence supporting the rating. Use an empty list for either s
 
         return sorted(chunks, key=rank)[: self.max_chunks_per_document]
 
+    @staticmethod
+    def _duplicate_news_ids(
+        docs: dict[str, list[Chunk]], doc_dates: dict[str, date], as_of: date
+    ) -> set[str]:
+        seen = set()
+        duplicates = set()
+        for doc_id in sorted(docs, key=lambda d: (doc_dates[d], d)):
+            chunks = docs[doc_id]
+            if doc_dates[doc_id] > as_of or chunks[0].doc_type != "news":
+                continue
+            fingerprint = tuple(
+                chunk.content_hash
+                for chunk in sorted(chunks, key=lambda chunk: chunk.chunk_index)
+            )
+            if fingerprint in seen:
+                duplicates.add(doc_id)
+            seen.add(fingerprint)
+        return duplicates
+
     def aggregate(
         self, ticker: str, chunks: list[Chunk], as_of: date | None = None
     ) -> SentimentAggregate:
@@ -311,6 +332,10 @@ Quote substantive evidence supporting the rating. Use an empty list for either s
         for c in eligible:
             docs.setdefault(self._document_id(c), []).append(c)
         doc_dates = {d: max(c.date for c in cs) for d, cs in docs.items()}
+        # Collapse mirrors before freshness and the document limit. A later
+        # copy of identical evidence should neither renew nor crowd out news.
+        for duplicate in self._duplicate_news_ids(docs, doc_dates, as_of):
+            del doc_dates[duplicate]
         last_date = max((dt for dt in doc_dates.values() if dt <= as_of), default=None)
         cutoff = as_of - timedelta(days=self.freshness_days)
         fresh = [d for d, dt in doc_dates.items() if cutoff <= dt <= as_of]

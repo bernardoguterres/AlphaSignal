@@ -140,6 +140,55 @@ def test_only_company_attributed_evidence_and_no_future_documents(env):
     assert d["documents_used"] == 1
 
 
+@pytest.mark.parametrize("original_age", [1, 31], ids=["fresh", "expired"])
+def test_identical_news_at_another_url_cannot_add_weight_or_reset_age(
+    env, original_age
+):
+    client, store, ext = env
+    original = _chunk(
+        "original",
+        0,
+        original_age,
+        text="Apple lowered revenue guidance.",
+        doc_type="news",
+        attribution="news_title",
+    )
+    mirror = _chunk(
+        "mirror", 0, 0, text=original.text, doc_type="news", attribution="news_title"
+    )
+    counter = _chunk(
+        "counter",
+        0,
+        0,
+        text="Apple raised its margin forecast.",
+        doc_type="news",
+        attribution="news_title",
+    )
+    original.url = "https://example.invalid/original"
+    mirror.url = "https://example.invalid/mirror"
+    counter.url = "https://example.invalid/counter"
+    scores = _scores(
+        {
+            original.chunk_id: (-0.6, 1.0, True),
+            mirror.chunk_id: (-0.6, 1.0, True),
+            counter.chunk_id: (0.6, 1.0, True),
+        }
+    )
+    store.add_chunks([original, counter])
+    with patch.object(ext, "_score", side_effect=scores) as score:
+        before = client.get(f"/sentiment/AAPL?date_to={TODAY}").json()
+        store.add_chunks([mirror])
+        after = client.get(f"/sentiment/AAPL?date_to={TODAY}").json()
+    assert after["signals"] == before["signals"]
+    assert after["latest_score"] == before["latest_score"]
+    assert after["documents_used"] == before["documents_used"]
+    assert {call.args[0].chunk_id for call in score.call_args_list} == (
+        {original.chunk_id, counter.chunk_id}
+        if original_age <= 30
+        else {counter.chunk_id}
+    )
+
+
 @pytest.mark.parametrize(
     "flags",
     [c for n in range(1, 5) for c in itertools.product([True, False], repeat=n)],
