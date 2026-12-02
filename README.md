@@ -163,6 +163,11 @@ The response distinguishes five situations, documented in full in [`docs/sentime
 
 AlphaLive's `run_pre_execution_checks()` consults `/sentiment/{ticker}` only for strategy-generated BUY entries, never SELLs or protective exits, and reads the full contract rather than a bare score. A `no_data` or `stale` response, a timeout, a network/HTTP error, or a disabled integration is not evaluated; AlphaLive's `ALPHASIGNAL_FAIL_POLICY` (`open` by default, or `closed`) decides the entry, with a distinct logged reason. A degraded response that's unusable - no reliable chunks, or a null score - is handled by the same fail policy, with its own logged reason so it isn't confused with clean no-data. A degraded response that's structurally valid and usable - at least one reliable chunk and a non-null score - is evaluated against AlphaLive's normal threshold like any other score, but the decision is tagged partially degraded so it's never mistaken for one made on a clean signal. A malformed or self-contradictory contract is likewise left to the fail policy. Under the default `open` policy, then, sentiment is advisory only: every one of these cases lets the entry through. Passing or bypassing the gate never bypasses AlphaLive's own independent risk and execution checks.
 
+Identical news text at different URLs counts once in sentiment. The earliest dated copy within
+the requested evidence supplies its age, so an identical mirror cannot add weight or renew it.
+This check compares all stored chunks for the story. It leaves revisions with different text,
+filings, and the QA index unchanged.
+
 AlphaLab does not call this API - it uses `yfinance` directly.
 
 ## Evaluation status
@@ -321,6 +326,11 @@ uvicorn alphasignal.api.app:app --reload --host 0.0.0.0 --port 8000
 Ticker handling is a deliberate policy, not one uniform shape. `GET /sentiment/{ticker}` (and `/summary`) and `POST /ingest/{ticker}` treat the ticker as a resource identifier, so an unconfigured ticker returns `404`. `POST /ingest/batch` instead records it as a per-item `"failed"` result, so one bad item doesn't discard the rest of the batch. `POST /query`'s `ticker_filter` is an optional search filter, not a resource identifier - an unrecognized value simply yields no matching chunks.
 
 ## Verification
+
+CI runs the archived evaluation provenance check as a required step with full Git history.
+It reconstructs the previously withdrawn results with the offline simulator and checks whether
+the rows support the archived summary. The sentiment API suite separately tests duplicate
+news weighting with temporary data and stubbed model responses.
 
 447 tests pass (`pytest`, verified 2026-11-26) and the codebase is Black-formatted; Ruff reports 23 pre-existing findings in scripts and tests. These tests check software correctness - schemas, citation-marker parsing, storage consistency, filter logic, caching, degraded-state handling, no-data semantics - not whether retrieval finds the right chunks or sentiment scores are accurate. The tests measure neither; see [Evaluation status](#evaluation-status) for the one draft retrieval check and for why the sentiment fixture doesn't substitute for accuracy measurement and why the retrieval golden set remains unannotated.
 
