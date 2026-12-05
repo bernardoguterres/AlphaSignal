@@ -2,6 +2,8 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -59,7 +61,10 @@ def test_evaluator_evaluate_runs_against_real_golden_set_question_field(
     # Must not raise KeyError.
     results = evaluator.evaluate(mock_retriever, top_k=5)
 
-    assert results.num_queries == len(evaluator.golden_set)
+    assert results.num_queries == sum(
+        bool(item["relevant_chunk_ids"]) for item in evaluator.golden_set
+    )
+    assert mock_retriever.retrieve.call_count == results.num_queries
 
 
 def test_evaluator_evaluate_raises_clear_error_when_query_field_missing():
@@ -106,6 +111,20 @@ def test_evaluator_mrr_perfect_score():
     assert mrr == 1.0
 
 
+@pytest.mark.parametrize("invalid", ["abc", {"a": 1}, None, ["  "], ["a", 1]])
+def test_evaluate_rejects_invalid_relevance_ids_before_retrieval(tmp_path, invalid):
+    path = tmp_path / "judgments.json"
+    path.write_text(
+        json.dumps([{"id": "q1", "query": "fixture", "relevant_chunk_ids": invalid}])
+    )
+    retriever = Mock()
+    retriever.retrieve.return_value = [SimpleNamespace(chunk_id="a")]
+
+    with pytest.raises(ValueError, match="q1.*relevant_chunk_ids"):
+        RetrievalEvaluator(str(path)).evaluate(retriever)
+    retriever.retrieve.assert_not_called()
+
+
 def test_evaluator_mrr_second_place():
     """Test MRR computation with relevant doc in second place."""
     ranked_ids = ["a", "b", "c"]
@@ -144,6 +163,66 @@ def test_evaluator_ndcg_at_5_with_two_relevant():
     assert ndcg_1 > ndcg_2
     assert 0.0 < ndcg_1 <= 1.0
     assert 0.0 < ndcg_2 <= 1.0
+
+
+@pytest.mark.parametrize(
+    "ranked, relevant, ndcg5, ndcg10",
+    [
+        (["a"], list("abcdef"), 0.33916021, 0.30260241),
+        (["a", "a"], ["a"], 1.0, 1.0),
+        (["x", "a", "a", "b"], ["a", "b"], 0.65092093, 0.65092093),
+        (list("abcdef"), list("abcdef"), 1.0, 1.0),
+    ],
+)
+def test_evaluate_ndcg_at_fixed_cutoffs(tmp_path, ranked, relevant, ndcg5, ndcg10):
+    path = tmp_path / "judgments.json"
+    path.write_text(json.dumps([{"query": "fixture", "relevant_chunk_ids": relevant}]))
+    retriever = Mock()
+    retriever.retrieve.return_value = [SimpleNamespace(chunk_id=cid) for cid in ranked]
+
+    result = RetrievalEvaluator(str(path)).evaluate(retriever)
+
+    retriever.retrieve.assert_called_once_with(query="fixture", ticker=None, top_k=10)
+    assert result.ndcg_at_5 == pytest.approx(ndcg5)
+    assert result.ndcg_at_10 == pytest.approx(ndcg10)
+
+
+def test_evaluate_uses_only_judged_queries(tmp_path):
+    path = tmp_path / "judgments.json"
+    path.write_text(
+        json.dumps(
+            [
+                {"question": "unjudged", "relevant_chunk_ids": []},
+                {"question": "judged", "relevant_chunk_ids": ["a"]},
+                {"question": "miss", "relevant_chunk_ids": ["b"]},
+            ]
+        )
+    )
+    retriever = Mock()
+    retriever.retrieve.side_effect = lambda query, **_: (
+        [SimpleNamespace(chunk_id="a")] if query == "judged" else []
+    )
+    result = RetrievalEvaluator(str(path)).evaluate(retriever)
+
+    assert [call.kwargs["query"] for call in retriever.retrieve.call_args_list] == [
+        "judged",
+        "miss",
+    ]
+    assert result.num_queries == 2
+    assert result.mrr == result.ndcg_at_5 == result.hit_at_1 == 0.5
+
+
+def test_evaluate_all_unjudged_skips_retrieval(tmp_path, caplog):
+    path = tmp_path / "judgments.json"
+    path.write_text(json.dumps([{"query": "unjudged", "relevant_chunk_ids": []}]))
+    retriever = Mock()
+    retriever.retrieve.return_value = []
+    result = RetrievalEvaluator(str(path)).evaluate(retriever)
+
+    retriever.retrieve.assert_not_called()
+    assert result.num_queries == 0
+    assert all(value == 0 for value in vars(result).values())
+    assert "no annotated" in caplog.text.lower()
 
 
 def test_evaluator_hit_at_3_true():
