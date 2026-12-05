@@ -10,6 +10,24 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 
+def validate_relevant_chunk_ids(item: dict) -> set[str]:
+    """Read binary relevance judgments. An empty list denotes an unjudged query."""
+    if "relevant_chunk_ids" not in item:
+        raise KeyError(
+            f"Golden set entry {item.get('id', item)!r} is missing "
+            "'relevant_chunk_ids' - malformed retrieval golden set schema."
+        )
+    ids = item["relevant_chunk_ids"]
+    if not isinstance(ids, list) or any(
+        not isinstance(cid, str) or not cid.strip() for cid in ids
+    ):
+        raise ValueError(
+            f"Golden set entry {item.get('id', item)!r}: relevant_chunk_ids "
+            "must be a list of nonblank strings."
+        )
+    return set(ids)
+
+
 @dataclass
 class EvalResults:
     """Results from retrieval evaluation."""
@@ -27,11 +45,12 @@ class EvalResults:
 class RetrievalEvaluator:
     """Evaluates retrieval quality using a golden dataset."""
 
-    def __init__(self, golden_set_path: str):
+    def __init__(self, golden_set_path: str, *, golden_set: list[dict] | None = None):
         """Initialize evaluator with golden set.
 
         Args:
             golden_set_path: Path to JSON file with golden query-chunk pairs
+            golden_set: Preloaded judgments shared across a benchmark comparison
 
         Golden set format:
         [
@@ -44,7 +63,7 @@ class RetrievalEvaluator:
         ]
         """
         self.golden_set_path = Path(golden_set_path)
-        self.golden_set = self.load_golden_set()
+        self.golden_set = self.load_golden_set() if golden_set is None else golden_set
 
     def load_golden_set(self) -> list[dict]:
         """Load golden set from JSON file.
@@ -76,19 +95,6 @@ class RetrievalEvaluator:
         Returns:
             EvalResults with computed metrics
         """
-        if not self.golden_set:
-            logger.warning("No golden set available for evaluation")
-            return EvalResults(
-                mrr=0.0,
-                ndcg_at_5=0.0,
-                ndcg_at_10=0.0,
-                hit_at_1=0.0,
-                hit_at_3=0.0,
-                hit_at_5=0.0,
-                hit_at_10=0.0,
-                num_queries=0,
-            )
-
         logger.info(f"Evaluating retrieval on {len(self.golden_set)} queries")
 
         # Track results for each query
@@ -117,15 +123,10 @@ class RetrievalEvaluator:
                     f"Golden set entry {item.get('id', item)!r} has neither "
                     f"'question' nor 'query' field"
                 )
-            if "relevant_chunk_ids" not in item:
-                raise KeyError(
-                    f"Golden set entry {item.get('id', item)!r} is missing "
-                    "'relevant_chunk_ids' - malformed retrieval golden set "
-                    "schema (this looks like it may be a different "
-                    "evaluation dataset, e.g. the sentiment-quality golden "
-                    "set, pointed at the wrong path)."
-                )
-            relevant_chunk_ids = set(item["relevant_chunk_ids"])
+            relevant_chunk_ids = validate_relevant_chunk_ids(item)
+            if not relevant_chunk_ids:
+                # The annotation tool leaves this list empty until a query is judged.
+                continue
             ticker = item.get("ticker")
 
             # Retrieve chunks
@@ -143,10 +144,10 @@ class RetrievalEvaluator:
             # Compute metrics for this query
             reciprocal_ranks.append(self.compute_mrr(retrieved_ids, relevant_chunk_ids))
             ndcg_5_scores.append(
-                self.compute_ndcg(retrieved_ids[:5], relevant_chunk_ids)
+                self.compute_ndcg(retrieved_ids, relevant_chunk_ids, k=5)
             )
             ndcg_10_scores.append(
-                self.compute_ndcg(retrieved_ids[:10], relevant_chunk_ids)
+                self.compute_ndcg(retrieved_ids, relevant_chunk_ids, k=10)
             )
             hit_1_scores.append(
                 self.compute_hit_at_k(retrieved_ids[:1], relevant_chunk_ids)
@@ -162,6 +163,18 @@ class RetrievalEvaluator:
             )
 
         # Compute mean metrics
+        if not reciprocal_ranks:
+            logger.warning("No annotated queries available for evaluation")
+            return EvalResults(
+                mrr=0.0,
+                ndcg_at_5=0.0,
+                ndcg_at_10=0.0,
+                hit_at_1=0.0,
+                hit_at_3=0.0,
+                hit_at_5=0.0,
+                hit_at_10=0.0,
+                num_queries=0,
+            )
         results = EvalResults(
             mrr=float(np.mean(reciprocal_ranks)),
             ndcg_at_5=float(np.mean(ndcg_5_scores)),
@@ -170,7 +183,7 @@ class RetrievalEvaluator:
             hit_at_3=float(np.mean(hit_3_scores)),
             hit_at_5=float(np.mean(hit_5_scores)),
             hit_at_10=float(np.mean(hit_10_scores)),
-            num_queries=len(self.golden_set),
+            num_queries=len(reciprocal_ranks),
         )
 
         logger.info(
@@ -195,34 +208,34 @@ class RetrievalEvaluator:
         return 0.0
 
     @staticmethod
-    def compute_ndcg(retrieved_ids: list[str], relevant_ids: set[str]) -> float:
+    def compute_ndcg(
+        retrieved_ids: list[str], relevant_ids: set[str], k: int | None = None
+    ) -> float:
         """Compute Normalized Discounted Cumulative Gain.
 
         Args:
             retrieved_ids: List of retrieved chunk IDs in order
             relevant_ids: Set of relevant chunk IDs
+            k: Evaluation cutoff. Defaults to the supplied ranking length.
 
         Returns:
             NDCG score in [0, 1]
         """
-        if not relevant_ids or not retrieved_ids:
+        if k is None:
+            k = len(retrieved_ids)
+        if not relevant_ids or not retrieved_ids or k <= 0:
             return 0.0
 
-        # Compute DCG (Discounted Cumulative Gain)
+        # Repeated chunks occupy their rank but earn no additional gain.
         dcg = 0.0
-        for rank, chunk_id in enumerate(retrieved_ids, start=1):
-            relevance = 1.0 if chunk_id in relevant_ids else 0.0
-            dcg += relevance / np.log2(rank + 1)
+        credited = set()
+        for rank, chunk_id in enumerate(retrieved_ids[:k], start=1):
+            if chunk_id in relevant_ids and chunk_id not in credited:
+                dcg += 1.0 / np.log2(rank + 1)
+                credited.add(chunk_id)
 
-        # Compute IDCG (Ideal DCG)
-        # Best case: all relevant items ranked first
-        ideal_ranks = min(len(retrieved_ids), len(relevant_ids))
+        ideal_ranks = min(k, len(relevant_ids))
         idcg = sum(1.0 / np.log2(rank + 1) for rank in range(1, ideal_ranks + 1))
-
-        # Normalize
-        if idcg == 0:
-            return 0.0
-
         return dcg / idcg
 
     @staticmethod
