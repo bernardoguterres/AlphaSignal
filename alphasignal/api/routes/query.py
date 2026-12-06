@@ -13,7 +13,7 @@ from alphasignal.api.dependencies import (
     get_reranker,
     get_retriever,
 )
-from alphasignal.generation.support import assess_support
+from alphasignal.generation.support import assess_support, directly_reverses_source
 from alphasignal.generation import GenerationError
 from alphasignal.api.schemas import Citation, QueryRequest, QueryResponse
 from alphasignal.generation.generator import RAGGenerator
@@ -140,6 +140,17 @@ def query(
             )
             citations.append(citation)
 
+        answer = generation_result.answer
+        cited_texts = [chunk.text for chunk in generation_result.cited_chunks]
+        if directly_reverses_source(answer, cited_texts):
+            answer = (
+                "I cannot verify this answer because the generated claim and its "
+                "cited passage indicate opposite directions or signs [Source 1]."
+            )
+            citation_support = []
+        else:
+            citation_support = assess_support(answer, cited_texts)
+
         # Get retrieval scores from reranked chunks
         retrieval_scores = [
             chunk.final_score if chunk.final_score is not None else chunk.hybrid_score
@@ -151,7 +162,7 @@ def query(
 
         return QueryResponse(
             query=request.query,
-            answer=generation_result.answer,
+            answer=answer,
             citations=citations,
             latency_ms=latency_ms,
             retrieval_scores=retrieval_scores,
@@ -166,10 +177,7 @@ def query(
                 if request.include_trace
                 else None
             ),
-            citation_support=assess_support(
-                generation_result.answer,
-                [c.text for c in generation_result.cited_chunks],
-            ),
+            citation_support=citation_support,
         )
 
     except Exception as e:

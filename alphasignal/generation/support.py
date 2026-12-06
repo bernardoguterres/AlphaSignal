@@ -57,6 +57,44 @@ def _numbers(text: str) -> set[str]:
     return out
 
 
+# Match a complete, affirmative metric statement. Embedded quotations, questions,
+# conditional clauses, and multi-sentence passages need semantic review.
+_METRIC = (
+    r"(?:fy\d{4} )?(?:(?:maintenance|operating|capital|net|gross|total|fuel) )?"
+    r"(?:spending|revenue|sales|expenses|costs|income|profit|earnings) "
+)
+_DIRECTION = re.compile(
+    _METRIC + r"(?P<polarity>increased|decreased) by (?P<amount>\d+(?:\.\d+)?)"
+    r"(?: percent|%)(?: in fy\d{4})?"
+)
+_SIGNED_LEVEL = re.compile(
+    _METRIC + r"was (?P<polarity>[+-])(?P<amount>\d+(?:\.\d+)?)"
+    r"(?: million| billion| percent|%)?(?: in fy\d{4})?"
+)
+_OPPOSITE = {"increased": "decreased", "decreased": "increased", "+": "-", "-": "+"}
+
+
+def directly_reverses_source(answer: str, cited_texts: list[str]) -> bool:
+    """Detect an otherwise verbatim metric statement with its direction or sign reversed."""
+    if len(cited_texts) != 1 or _CITE.findall(answer) != ["1"]:
+        return False
+
+    def normalize(text: str) -> str:
+        return " ".join(text.strip().rstrip(".").split()).lower()
+
+    claim = normalize(_CITE.sub("", answer))
+    source = normalize(cited_texts[0])
+    change = _DIRECTION.fullmatch(claim) or _SIGNED_LEVEL.fullmatch(claim)
+    if not change or not any(digit in "123456789" for digit in change["amount"]):
+        return False
+    opposite_claim = (
+        claim[: change.start("polarity")]
+        + _OPPOSITE[change["polarity"]]
+        + claim[change.end("polarity") :]
+    )
+    return opposite_claim == source
+
+
 def assess_support(answer: str, cited_texts: list[str]) -> list[dict]:
     """cited_texts[i] is the text of [Source i+1] in the (renumbered) answer."""
     results = []
