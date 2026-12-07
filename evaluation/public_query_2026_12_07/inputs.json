@@ -1,0 +1,182 @@
+{
+  "docs": [
+    {
+      "id": "f101",
+      "ticker": "MHRB",
+      "date": "2025-03-07",
+      "text": "Marl Harbor Systems reported consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S. GAAP."
+    },
+    {
+      "id": "f102",
+      "ticker": "MHRB",
+      "date": "2025-03-07",
+      "text": "For the year ended December 31, 2024, Marl Harbor Systems disclosed adjusted operating income of $51.3 million on a consolidated, non-GAAP basis."
+    },
+    {
+      "id": "f103",
+      "ticker": "MHRB",
+      "date": "2026-03-09",
+      "text": "Marl Harbor Systems reported consolidated operating income of $47.6 million under U.S. GAAP for the year ended December 31, 2025."
+    },
+    {
+      "id": "f104",
+      "ticker": "MHLG",
+      "date": "2025-03-07",
+      "text": "Marl Harbor Logistics recorded consolidated GAAP operating income of $24.8 million for the year ended December 31, 2024."
+    },
+    {
+      "id": "f105",
+      "ticker": "MHLG",
+      "date": "2026-02-27",
+      "text": "At December 31, 2025, Marl Harbor Logistics had 18,420 refrigerated containers in service across its fleet."
+    },
+    {
+      "id": "f106",
+      "ticker": "LVSP",
+      "date": "2025-05-08",
+      "text": "Lakevale Spring Partners reported a gross margin of 36.2% for the three months ended March 31, 2025."
+    },
+    {
+      "id": "f107",
+      "ticker": "LVSP",
+      "date": "2025-08-11",
+      "text": "For the six months ended June 30, 2025, Lakevale Spring Partners recorded a gross margin of 38.4%."
+    },
+    {
+      "id": "f108",
+      "ticker": "LVSP",
+      "date": "2025-08-11",
+      "text": "For the three months ended June 30, 2025, Lakevale Spring Partners recorded a gross margin of 40.1%."
+    },
+    {
+      "id": "f109",
+      "ticker": "WDRI",
+      "date": "2025-04-02",
+      "text": "Windrift Instruments spent $8.7 million on capital expenditures in the fiscal year ended January 31, 2025."
+    },
+    {
+      "id": "f110",
+      "ticker": "WDRI",
+      "date": "2026-04-06",
+      "text": "Capital expenditures at Windrift Instruments totaled $12.4 million for the fiscal year ended January 31, 2026."
+    },
+    {
+      "id": "f111",
+      "ticker": "MHRB",
+      "date": "2026-05-12",
+      "text": "Marl Harbor Systems disclosed that its marine electronics order backlog stood at $93.5 million on March 31, 2026."
+    }
+  ],
+  "cases": [
+    {
+      "id": "q01",
+      "question": "What was Marl Harbor Systems’ consolidated GAAP operating income for 2024?",
+      "filters": {}
+    },
+    {
+      "id": "q02",
+      "question": "On an adjusted basis, how much operating income did Marl Harbor Systems report for 2024?",
+      "filters": {
+        "ticker_filter": "MHRB"
+      }
+    },
+    {
+      "id": "q03",
+      "question": "What consolidated GAAP operating income did Marl Harbor Logistics earn in 2024?",
+      "filters": {}
+    },
+    {
+      "id": "q04",
+      "question": "What was the most recent annual GAAP operating income available for Marl Harbor Systems by March 31, 2025?",
+      "filters": {
+        "ticker_filter": "MHRB",
+        "date_to": "2025-03-31"
+      }
+    },
+    {
+      "id": "q05",
+      "question": "How much GAAP operating income did Marl Harbor Systems report for the year ended December 31, 2025?",
+      "filters": {
+        "ticker_filter": "MHRB",
+        "date_from": "2026-01-01"
+      }
+    },
+    {
+      "id": "q06",
+      "question": "How many refrigerated containers did Marl Harbor Logistics have in service at the end of 2025?",
+      "filters": {}
+    },
+    {
+      "id": "q07",
+      "question": "What was Lakevale Spring Partners’ gross margin for the first half of 2025?",
+      "filters": {
+        "ticker_filter": "LVSP"
+      }
+    },
+    {
+      "id": "q08",
+      "question": "What was Lakevale Spring Partners’ gross margin for the quarter ended June 30, 2025?",
+      "filters": {
+        "ticker_filter": "LVSP"
+      }
+    },
+    {
+      "id": "q09",
+      "question": "As of the end of May 2025, what was the latest reported quarterly gross margin at Lakevale Spring Partners?",
+      "filters": {
+        "ticker_filter": "LVSP",
+        "date_to": "2025-05-31"
+      }
+    },
+    {
+      "id": "q10",
+      "question": "How much did Windrift Instruments invest in capital expenditures for the fiscal year ended January 31, 2026?",
+      "filters": {}
+    },
+    {
+      "id": "q11",
+      "question": "What were Windrift Instruments’ capital expenditures in the fiscal year ended January 31, 2025?",
+      "filters": {
+        "ticker_filter": "WDRI",
+        "date_from": "2025-04-02",
+        "date_to": "2025-04-02"
+      }
+    },
+    {
+      "id": "q12",
+      "question": "What was the value of the marine electronics order backlog at Marl Harbor Systems on March 31, 2026?",
+      "filters": {
+        "ticker_filter": "MHRB"
+      }
+    },
+    {
+      "id": "q13",
+      "question": "What net income did Marl Harbor Logistics report for the year ended December 31, 2024?",
+      "filters": {
+        "ticker_filter": "MHLG"
+      }
+    },
+    {
+      "id": "q14",
+      "question": "How many refrigerated containers did Marl Harbor Systems have in service at year-end 2025?",
+      "filters": {
+        "ticker_filter": "MHRB"
+      }
+    },
+    {
+      "id": "q15",
+      "question": "Using filings available by July 31, 2025, what was Lakevale Spring Partners’ gross margin for the quarter ended June 30, 2025?",
+      "filters": {
+        "ticker_filter": "LVSP",
+        "date_to": "2025-07-31"
+      }
+    },
+    {
+      "id": "q16",
+      "question": "What was Windrift Instruments’ research and development expense for the fiscal year ended January 31, 2026?",
+      "filters": {
+        "ticker_filter": "WDRI"
+      }
+    }
+  ]
+}
