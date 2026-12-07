@@ -179,11 +179,17 @@ if __name__ == "__main__":
         help="New directory for raw responses and prompts",
     )
     parser.add_argument("--completion", required=True, choices=("quote", "gemma"))
+    parser.add_argument(
+        "--inputs",
+        type=Path,
+        default=ROOT / "inputs.json",
+        help="JSON fixture containing only the synthetic filings and questions",
+    )
     args = parser.parse_args()
     if not args.encoder.is_dir():
         parser.error("--encoder must be an existing local model directory")
     run(
-        json.loads((ROOT / "inputs.json").read_text()),
+        json.loads(args.inputs.read_text()),
         args.encoder.resolve(),
         args.output,
         quote if args.completion == "quote" else local_completion,
