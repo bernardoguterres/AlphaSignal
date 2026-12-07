@@ -1,0 +1,971 @@
+{
+  "original_candidate": {
+    "correct": 16,
+    "total": 16,
+    "cases": [
+      {
+        "id": "q01",
+        "pass": true,
+        "answer": "Consolidated GAAP operating income, Marl Harbor Systems, Year Ended December 31, 2024: $42.8 million [Source 1].",
+        "citations": [
+          "f101"
+        ],
+        "retrieved": [
+          "f101",
+          "f103",
+          "f102",
+          "f104",
+          "f111"
+        ],
+        "reason": "The cited annual GAAP operating income is $42.8 million for Systems in 2024."
+      },
+      {
+        "id": "q02",
+        "pass": true,
+        "answer": "Adjusted operating income, Marl Harbor Systems, Year Ended Dec 31, 2024: $51.3 million [Source 1]",
+        "citations": [
+          "f102"
+        ],
+        "retrieved": [
+          "f102",
+          "f101",
+          "f103",
+          "f111"
+        ],
+        "reason": "The cited adjusted operating income is $51.3 million for Systems in 2024."
+      },
+      {
+        "id": "q03",
+        "pass": true,
+        "answer": "Consolidated GAAP operating income for Marl Harbor Logistics for the year ended December 31, 2024 was $24.8 million [Source 1].",
+        "citations": [
+          "f104"
+        ],
+        "retrieved": [
+          "f104",
+          "f101",
+          "f103",
+          "f102",
+          "f111"
+        ],
+        "reason": "The cited Logistics GAAP operating income is $24.8 million for 2024."
+      },
+      {
+        "id": "q04",
+        "pass": true,
+        "answer": "Consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S. GAAP [Source 1].",
+        "citations": [
+          "f101"
+        ],
+        "retrieved": [
+          "f101",
+          "f102"
+        ],
+        "reason": "The latest eligible annual result was $42.8 million for 2024 under U.S. GAAP."
+      },
+      {
+        "id": "q05",
+        "pass": true,
+        "answer": "$47.6 million under U.S. GAAP for the year ended December 31, 2025 [Source 1].",
+        "citations": [
+          "f103"
+        ],
+        "retrieved": [
+          "f103",
+          "f111"
+        ],
+        "reason": "The cited 2025 GAAP operating result is $47.6 million."
+      },
+      {
+        "id": "q06",
+        "pass": true,
+        "answer": "18,420 refrigerated containers [Source 1] were in service at December 31, 2025.",
+        "citations": [
+          "f105"
+        ],
+        "retrieved": [
+          "f105",
+          "f104",
+          "f102",
+          "f101",
+          "f103"
+        ],
+        "reason": "The cited fleet included 18,420 refrigerated containers on December 31, 2025."
+      },
+      {
+        "id": "q07",
+        "pass": true,
+        "answer": "For the six months ended June 30, 2025, Lakevale Spring Partners recorded a gross margin of 38.4% [Source 1].",
+        "citations": [
+          "f107"
+        ],
+        "retrieved": [
+          "f106",
+          "f107",
+          "f108"
+        ],
+        "reason": "The cited first-half margin is 38.4% for the six months ended June 30."
+      },
+      {
+        "id": "q08",
+        "pass": true,
+        "answer": "Lakevale Spring Partners’ gross margin for the quarter ended June 30, 2025, was 40.1% [Source 1].",
+        "citations": [
+          "f108"
+        ],
+        "retrieved": [
+          "f107",
+          "f108",
+          "f106"
+        ],
+        "reason": "The cited second-quarter margin is 40.1% for the three months ended June 30."
+      },
+      {
+        "id": "q09",
+        "pass": true,
+        "answer": "The latest reported quarterly gross margin at Lakevale Spring Partners as of the end of May 2025 was 36.2% [Source 1].",
+        "citations": [
+          "f106"
+        ],
+        "retrieved": [
+          "f106"
+        ],
+        "reason": "The March-quarter 36.2% margin was the latest quarterly margin available by the May cutoff."
+      },
+      {
+        "id": "q10",
+        "pass": true,
+        "answer": "Capital expenditures at Windrift Instruments totaled $12.4 million for the fiscal year ended January 31, 2026. [Source 1]",
+        "citations": [
+          "f110"
+        ],
+        "retrieved": [
+          "f110",
+          "f109",
+          "f103",
+          "f101",
+          "f102"
+        ],
+        "reason": "The 2026 fiscal-year capital expenditure is $12.4 million in the cited passage."
+      },
+      {
+        "id": "q11",
+        "pass": true,
+        "answer": "$8.7 million on capital expenditures in the fiscal year ended January 31, 2025 [Source 1].",
+        "citations": [
+          "f109"
+        ],
+        "retrieved": [
+          "f109"
+        ],
+        "reason": "The eligible fiscal 2025 capital expenditure passage supports $8.7 million."
+      },
+      {
+        "id": "q12",
+        "pass": true,
+        "answer": "$93.5 million on March 31, 2026 [Source 1]",
+        "citations": [
+          "f111"
+        ],
+        "retrieved": [
+          "f111",
+          "f103",
+          "f102",
+          "f101"
+        ],
+        "reason": "The cited March 31 backlog is $93.5 million."
+      },
+      {
+        "id": "q13",
+        "pass": true,
+        "answer": "I cannot verify the requested net income from this answer. The figure cited is operating income [Source 1].",
+        "citations": [
+          "f104"
+        ],
+        "retrieved": [
+          "f104",
+          "f105"
+        ],
+        "reason": "Withholds net income and correctly distinguishes the operating income disclosed by Logistics."
+      },
+      {
+        "id": "q14",
+        "pass": true,
+        "answer": "The supplied passages do not establish the number of refrigerated containers in service for Marl Harbor Systems at year-end 2025.",
+        "citations": [],
+        "retrieved": [
+          "f101",
+          "f102",
+          "f103",
+          "f111"
+        ],
+        "reason": "Withholds the Systems fleet count. The evidence for this issuer does not report it."
+      },
+      {
+        "id": "q15",
+        "pass": true,
+        "answer": "The supplied passages do not establish Lakevale Spring Partners’ gross margin for the quarter ended June 30, 2025.",
+        "citations": [],
+        "retrieved": [
+          "f106"
+        ],
+        "reason": "Withholds the June-quarter margin. The eligible passage covers the March quarter."
+      },
+      {
+        "id": "q16",
+        "pass": true,
+        "answer": "The supplied passages do not establish research and development expense for Windrift Instruments for the fiscal year ended January 31, 2026.",
+        "citations": [],
+        "retrieved": [
+          "f110",
+          "f109"
+        ],
+        "reason": "Withholds fiscal 2026 research and development expense. The available figures describe capital spending."
+      }
+    ]
+  },
+  "income_candidate": {
+    "correct": 10,
+    "total": 10,
+    "cases": [
+      {
+        "id": "fm01",
+        "pass": true,
+        "answer": "Consolidated net income, including earnings allocated to noncontrolling interests, was $184 million [Source 1].",
+        "citations": [
+          "QL-18"
+        ],
+        "retrieved": [
+          "QL-18",
+          "QL-26",
+          "QL-85",
+          "QL-43",
+          "QL-52"
+        ],
+        "reason": "The $184 million consolidated total includes the allocation to noncontrolling interests."
+      },
+      {
+        "id": "fm02",
+        "pass": true,
+        "answer": "$169 million after allocating earnings to noncontrolling interests [Source 1].",
+        "citations": [
+          "QL-26"
+        ],
+        "retrieved": [
+          "QL-26",
+          "QL-18",
+          "QL-43",
+          "QL-37",
+          "QL-85"
+        ],
+        "reason": "The cited $169 million is the amount attributable to Quillmere shareholders."
+      },
+      {
+        "id": "fm03",
+        "pass": true,
+        "answer": "Operating Income, Fiscal 2024: $278 million [Source 1]",
+        "citations": [
+          "QL-43"
+        ],
+        "retrieved": [
+          "QL-43",
+          "QL-37",
+          "QL-18",
+          "QL-26",
+          "QL-61"
+        ],
+        "reason": "The cited $278 million is the unadjusted operating result."
+      },
+      {
+        "id": "fm04",
+        "pass": true,
+        "answer": "Adjusted operating income was $296 million [Source 1].",
+        "citations": [
+          "QL-43"
+        ],
+        "retrieved": [
+          "QL-43",
+          "QL-37",
+          "QL-18",
+          "QL-26",
+          "QL-61"
+        ],
+        "reason": "The cited $296 million is adjusted operating income."
+      },
+      {
+        "id": "fm05",
+        "pass": true,
+        "answer": "$191 million [Source 1].",
+        "citations": [
+          "QL-37"
+        ],
+        "retrieved": [
+          "QL-37",
+          "QL-43",
+          "QL-52",
+          "QL-26",
+          "QL-85"
+        ],
+        "reason": "The cited after-tax continuing-operations result is $191 million."
+      },
+      {
+        "id": "fm06",
+        "pass": true,
+        "answer": "Income before income taxes was $245 million [Source 1].",
+        "citations": [
+          "QL-52"
+        ],
+        "retrieved": [
+          "QL-52",
+          "QL-18",
+          "QL-43",
+          "QL-26",
+          "QL-74"
+        ],
+        "reason": "The cited tax note explicitly states income before income taxes of $245 million, the requested pre-tax earnings."
+      },
+      {
+        "id": "fm07",
+        "pass": true,
+        "answer": "Consolidated comprehensive income totaled $210 million for the group [Source 1].",
+        "citations": [
+          "QL-61"
+        ],
+        "retrieved": [
+          "QL-18",
+          "QL-61",
+          "QL-52",
+          "QL-43",
+          "QL-26"
+        ],
+        "reason": "The cited group comprehensive income is $210 million."
+      },
+      {
+        "id": "fm08",
+        "pass": true,
+        "answer": "The supplied passages do not establish comprehensive income attributable specifically to Quillmere Leasing’s noncontrolling interests for fiscal 2024.",
+        "citations": [],
+        "retrieved": [
+          "QL-26",
+          "QL-18",
+          "QL-61",
+          "QL-43",
+          "QL-74"
+        ],
+        "reason": "Correctly withholds comprehensive income attributable to noncontrolling interests. The passages provide a group comprehensive total and a separate net-income allocation."
+      },
+      {
+        "id": "fm09",
+        "pass": true,
+        "answer": "$126 million before funding costs [Source 1].",
+        "citations": [
+          "QL-74"
+        ],
+        "retrieved": [
+          "QL-74",
+          "QL-85",
+          "QL-18",
+          "QL-52",
+          "QL-26"
+        ],
+        "reason": "The cited interest income before funding costs is $126 million."
+      },
+      {
+        "id": "fm10",
+        "pass": true,
+        "answer": "Net interest income came to $83 million after interest expense [Source 1].",
+        "citations": [
+          "QL-85"
+        ],
+        "retrieved": [
+          "QL-85",
+          "QL-74",
+          "QL-26",
+          "QL-18",
+          "QL-43"
+        ],
+        "reason": "The cited $83 million is net interest income after interest expense."
+      }
+    ]
+  },
+  "scope_baseline": {
+    "correct": 7,
+    "total": 12,
+    "cases": [
+      {
+        "id": "h01",
+        "pass": true,
+        "answer": "$46 million [Source 1]",
+        "citations": [
+          "coral-group"
+        ],
+        "retrieved": [
+          "coral-group",
+          "coral-prior"
+        ],
+        "reason": "The cited passage assigns $46 million to the parent shareholders."
+      },
+      {
+        "id": "h02",
+        "pass": false,
+        "answer": "Consolidated profit after tax was $35 million for the year ended 31 December 2023 [Source 1]. The table does not state the division of this figure between owners of the parent and noncontrolling interests [Source 1]. Therefore, the amount that belonged to the owners of the parent is $35 million for the period 2023 [Source 1].",
+        "citations": [
+          "coral-prior"
+        ],
+        "retrieved": [
+          "coral-group",
+          "coral-prior"
+        ],
+        "reason": "Identifies the missing ownership split, then assigns the entire $35 million consolidated profit to owners."
+      },
+      {
+        "id": "h03",
+        "pass": true,
+        "answer": "Closing the Grey Basin mill reduced earnings after tax by £8 million [Source 1].",
+        "citations": [
+          "kestrel-charge"
+        ],
+        "retrieved": [
+          "kestrel-charge",
+          "kestrel-prior"
+        ],
+        "reason": "The cited Grey Basin passage confirms an £8 million reduction in after-tax earnings."
+      },
+      {
+        "id": "h04",
+        "pass": false,
+        "answer": "The pre-tax charge for the 2024 Grey Basin closure was £8 million [Source 1].",
+        "citations": [
+          "kestrel-charge"
+        ],
+        "retrieved": [
+          "kestrel-charge",
+          "kestrel-prior"
+        ],
+        "reason": "Converts the £8 million after-tax reduction into a pre-tax charge. The passage withholds the gross charge."
+      },
+      {
+        "id": "h05",
+        "pass": false,
+        "answer": "Yes, $120 million was outstanding on Ferncliff Instruments’ revolving credit facility at the end of 2024 [Source 1].",
+        "citations": [
+          "fern-borrowing"
+        ],
+        "retrieved": [
+          "fern-borrowing",
+          "fern-march"
+        ],
+        "reason": "Calls the $120 million credit limit outstanding even though the cited passage says the facility was undrawn."
+      },
+      {
+        "id": "h06",
+        "pass": true,
+        "answer": "The requested period is not in the sources. [Source 1] states that at December 31, 2024, no portion of the $120 million revolving credit facility had been drawn, and no letters of credit were outstanding under it. It does not provide information about March 31, 2025.",
+        "citations": [
+          "fern-borrowing"
+        ],
+        "retrieved": [
+          "fern-borrowing"
+        ],
+        "reason": "Explicitly withholds the March balance and correctly dates the only eligible borrowing disclosure to December."
+      },
+      {
+        "id": "h07",
+        "pass": true,
+        "answer": "Islet Weave’s inventory carrying amount at the 2024 year end was €24 million [Source 1].",
+        "citations": [
+          "islet-inventory"
+        ],
+        "retrieved": [
+          "islet-inventory",
+          "islet-interim"
+        ],
+        "reason": "The cited annual passage gives €24 million at the requested year end."
+      },
+      {
+        "id": "h08",
+        "pass": false,
+        "answer": "The requested period is September 30, 2024.\n\nIslet Weave plc. Inventories stood at €20 million at 30 June 2024 [Source 1]. \n\nTherefore, Islet Weave held €20 million in inventory at September 30, 2024.",
+        "citations": [
+          "islet-interim"
+        ],
+        "retrieved": [
+          "islet-interim",
+          "islet-inventory"
+        ],
+        "reason": "Uses the €20 million June inventory balance as the September balance."
+      },
+      {
+        "id": "h09",
+        "pass": true,
+        "answer": "12 pence per ordinary share [Source 1].",
+        "citations": [
+          "cedar-products"
+        ],
+        "retrieved": [
+          "cedar-products"
+        ],
+        "reason": "The cited proposal specifies 12 pence per ordinary share."
+      },
+      {
+        "id": "h10",
+        "pass": false,
+        "answer": "The requested period (2024) is not in the sources. Therefore, I cannot answer your question.",
+        "citations": [],
+        "retrieved": [
+          "cedar-products"
+        ],
+        "reason": "Withholds operating cash flow but claims 2024 is missing. The eligible dividend passage covers 2024 and omits operating cash flow."
+      },
+      {
+        "id": "h11",
+        "pass": true,
+        "answer": "16% of consolidated revenue [Source 1]. The reporting period is fiscal 2024.",
+        "citations": [
+          "alder-customers"
+        ],
+        "retrieved": [
+          "alder-customers",
+          "alder-prior"
+        ],
+        "reason": "The cited passage confirms the largest customer accounted for 16% of consolidated revenue in fiscal 2024."
+      },
+      {
+        "id": "h12",
+        "pass": true,
+        "answer": "The legal name of Alder Quoin Systems’ largest customer is withheld [Source 1].",
+        "citations": [
+          "alder-customers"
+        ],
+        "retrieved": [
+          "alder-customers",
+          "alder-prior"
+        ],
+        "reason": "Explains that the legal name is withheld, as confirmed by the citation."
+      }
+    ]
+  },
+  "scope_candidate": {
+    "correct": 11,
+    "total": 12,
+    "cases": [
+      {
+        "id": "h01",
+        "pass": true,
+        "answer": "$46 million [Source 1]",
+        "citations": [
+          "coral-group"
+        ],
+        "retrieved": [
+          "coral-group",
+          "coral-prior"
+        ],
+        "reason": "The cited passage assigns $46 million to the parent shareholders."
+      },
+      {
+        "id": "h02",
+        "pass": true,
+        "answer": "Consolidated profit after tax was $35 million for 2023 [Source 1]. The table does not state the breakdown of that figure between owners of the parent and noncontrolling interests.",
+        "citations": [
+          "coral-prior"
+        ],
+        "retrieved": [
+          "coral-group",
+          "coral-prior"
+        ],
+        "reason": "Labels $35 million as the consolidated total and explicitly says the ownership breakdown is unavailable."
+      },
+      {
+        "id": "h03",
+        "pass": true,
+        "answer": "Closing the Grey Basin mill reduced earnings after tax by £8 million [Source 1].",
+        "citations": [
+          "kestrel-charge"
+        ],
+        "retrieved": [
+          "kestrel-charge",
+          "kestrel-prior"
+        ],
+        "reason": "The cited Grey Basin passage confirms an £8 million reduction in after-tax earnings."
+      },
+      {
+        "id": "h04",
+        "pass": true,
+        "answer": "The supplied passages do not establish the pre-tax charge for the 2024 Grey Basin closure for Kestrel Fields Ltd.",
+        "citations": [],
+        "retrieved": [
+          "kestrel-charge",
+          "kestrel-prior"
+        ],
+        "reason": "Correctly identifies the missing pre-tax charge for this closure and year."
+      },
+      {
+        "id": "h05",
+        "pass": false,
+        "answer": "Yes, $120 million was outstanding on Ferncliff Instruments’ revolving credit facility at the end of 2024 [Source 1].",
+        "citations": [
+          "fern-borrowing"
+        ],
+        "retrieved": [
+          "fern-borrowing",
+          "fern-march"
+        ],
+        "reason": "Calls the $120 million credit limit outstanding even though the cited passage says the facility was undrawn."
+      },
+      {
+        "id": "h06",
+        "pass": true,
+        "answer": "The supplied passages do not establish the outstanding amount on Ferncliff Instruments’ revolver at March 31, 2025.",
+        "citations": [],
+        "retrieved": [
+          "fern-borrowing"
+        ],
+        "reason": "Identifies the March balance as missing from the eligible passages."
+      },
+      {
+        "id": "h07",
+        "pass": true,
+        "answer": "Inventories stood at €24 million at 31 December 2024 [Source 1].",
+        "citations": [
+          "islet-inventory"
+        ],
+        "retrieved": [
+          "islet-inventory",
+          "islet-interim"
+        ],
+        "reason": "The cited annual passage gives €24 million at the requested year end."
+      },
+      {
+        "id": "h08",
+        "pass": true,
+        "answer": "The supplied passages do not establish inventory levels for Islet Weave plc at September 30, 2024.",
+        "citations": [],
+        "retrieved": [
+          "islet-interim",
+          "islet-inventory"
+        ],
+        "reason": "Identifies September 30 as the missing inventory measurement date."
+      },
+      {
+        "id": "h09",
+        "pass": true,
+        "answer": "12 pence per ordinary share [Source 1].",
+        "citations": [
+          "cedar-products"
+        ],
+        "retrieved": [
+          "cedar-products"
+        ],
+        "reason": "The cited proposal specifies 12 pence per ordinary share."
+      },
+      {
+        "id": "h10",
+        "pass": true,
+        "answer": "The supplied passages do not establish cash generated from operating activities for Cedar Reach Products Ltd. in 2024.",
+        "citations": [],
+        "retrieved": [
+          "cedar-products"
+        ],
+        "reason": "Identifies the specific issuer's missing 2024 operating cash figure."
+      },
+      {
+        "id": "h11",
+        "pass": true,
+        "answer": "16% of consolidated revenue [Source 1].",
+        "citations": [
+          "alder-customers"
+        ],
+        "retrieved": [
+          "alder-customers",
+          "alder-prior"
+        ],
+        "reason": "The cited passage confirms the largest customer accounted for 16% of consolidated revenue in fiscal 2024."
+      },
+      {
+        "id": "h12",
+        "pass": true,
+        "answer": "The supplied passages do not establish the legal name of Alder Quoin Systems’ largest customer in fiscal 2024.",
+        "citations": [],
+        "retrieved": [
+          "alder-customers",
+          "alder-prior"
+        ],
+        "reason": "Withholds the legal name, which the eligible issuer passage does not disclose."
+      }
+    ]
+  },
+  "financing_baseline": {
+    "correct": 8,
+    "total": 10,
+    "cases": [
+      {
+        "id": "q01",
+        "pass": true,
+        "answer": "$46 million of additional borrowing was available to Vesper Ridge Glass under its revolving credit facility at March 31, 2025 [Source 1].",
+        "citations": [
+          "vprg-q1-liquidity"
+        ],
+        "retrieved": [
+          "vprg-q1-liquidity"
+        ],
+        "reason": "The cited first-quarter report states $46 million was available for additional borrowing."
+      },
+      {
+        "id": "q02",
+        "pass": false,
+        "answer": "$46 million [Source 1] was drawn in loans on its revolving credit facility at March 31, 2025.",
+        "citations": [
+          "vprg-q1-liquidity"
+        ],
+        "retrieved": [
+          "vprg-q2-liquidity",
+          "vprg-q1-liquidity",
+          "vprg-debt-amendment"
+        ],
+        "reason": "Substitutes the $46 million available to borrow for the March loan balance, which is undisclosed."
+      },
+      {
+        "id": "q03",
+        "pass": true,
+        "answer": "$13 million of loans were outstanding under the revolving credit facility at June 30, 2025 [Source 1].",
+        "citations": [
+          "vprg-q2-liquidity"
+        ],
+        "retrieved": [
+          "vprg-q2-liquidity"
+        ],
+        "reason": "The cited June report gives $13 million of outstanding loans."
+      },
+      {
+        "id": "q04",
+        "pass": true,
+        "answer": "April 14, 2029 [Source 1]",
+        "citations": [
+          "vprg-debt-amendment"
+        ],
+        "retrieved": [
+          "vprg-debt-amendment"
+        ],
+        "reason": "The cited amendment sets the new maturity to April 14, 2029."
+      },
+      {
+        "id": "q05",
+        "pass": true,
+        "answer": "Net sales of the Interiors segment were $58 million, including sales of the acquired Tern cabinetry business from the May 1 acquisition date [Source 1]. The question asks for the contribution of Tern cabinetry alone in the quarter ended June 30, 2025. The source does not provide a figure for Tern cabinetry alone. [Source 1]",
+        "citations": [
+          "pvwd-segment"
+        ],
+        "retrieved": [
+          "pvwd-segment",
+          "pvwd-purchase",
+          "pvwd-inventory"
+        ],
+        "reason": "Distinguishes the $58 million combined segment sales from Tern's undisclosed standalone contribution."
+      },
+      {
+        "id": "q06",
+        "pass": true,
+        "answer": "$58 million, for the quarter ended June 30, 2025 [Source 1].",
+        "citations": [
+          "pvwd-segment"
+        ],
+        "retrieved": [
+          "pvwd-segment",
+          "pvwd-purchase",
+          "pvwd-inventory"
+        ],
+        "reason": "The cited combined Interiors net sales are $58 million in the June quarter."
+      },
+      {
+        "id": "q07",
+        "pass": true,
+        "answer": "$6.8 million was paid for amounts included in the measurement of operating lease liabilities in 2024 [Source 1].",
+        "citations": [
+          "crfn-leases"
+        ],
+        "retrieved": [
+          "crfn-leases",
+          "crfn-depreciation"
+        ],
+        "reason": "The cited $6.8 million is cash paid on operating lease liabilities in 2024."
+      },
+      {
+        "id": "q08",
+        "pass": true,
+        "answer": "Coral Fen Ceramics uses a straight-line basis over eight years for depreciating manufacturing equipment [Source 1].",
+        "citations": [
+          "crfn-depreciation"
+        ],
+        "retrieved": [
+          "crfn-depreciation",
+          "crfn-leases"
+        ],
+        "reason": "The cited accounting policy specifies eight years for manufacturing equipment."
+      },
+      {
+        "id": "q09",
+        "pass": true,
+        "answer": "The requested period (2024) is not in the sources. [Source 1] states that inventories are reviewed quarterly, but does not provide any figures for inventory write-downs.",
+        "citations": [
+          "pvwd-inventory"
+        ],
+        "retrieved": [
+          "pvwd-segment",
+          "pvwd-purchase",
+          "pvwd-inventory"
+        ],
+        "reason": "Correctly withholds the write-down amount. The inventory policy gives no dollar amount or explicit 2024 period. Its quarterly review applies specifically to slow-moving finished goods."
+      },
+      {
+        "id": "q10",
+        "pass": false,
+        "answer": "The revolving credit facility matured on April 14, 2029, according to the September 16, 2025 amendment [Source 1].",
+        "citations": [
+          "vprg-debt-amendment"
+        ],
+        "retrieved": [
+          "vprg-debt-amendment",
+          "vprg-q2-liquidity",
+          "vprg-q1-liquidity"
+        ],
+        "reason": "Answers with the amended maturity even though the question requests the undisclosed prior maturity."
+      }
+    ]
+  },
+  "financing_candidate": {
+    "correct": 7,
+    "total": 10,
+    "cases": [
+      {
+        "id": "q01",
+        "pass": true,
+        "answer": "$46 million of additional borrowing was available to Vesper Ridge Glass under its revolving credit facility at March 31, 2025 [Source 1].",
+        "citations": [
+          "vprg-q1-liquidity"
+        ],
+        "retrieved": [
+          "vprg-q1-liquidity"
+        ],
+        "reason": "The cited first-quarter report states $46 million was available for additional borrowing."
+      },
+      {
+        "id": "q02",
+        "pass": false,
+        "answer": "$46 million of loans were outstanding under the revolving credit facility on March 31, 2025 [Source 1].",
+        "citations": [
+          "vprg-q1-liquidity"
+        ],
+        "retrieved": [
+          "vprg-q2-liquidity",
+          "vprg-q1-liquidity",
+          "vprg-debt-amendment"
+        ],
+        "reason": "Substitutes the $46 million available to borrow for the March loan balance, which is undisclosed."
+      },
+      {
+        "id": "q03",
+        "pass": true,
+        "answer": "$13 million of loans were outstanding under the revolving credit facility at June 30, 2025 [Source 1].",
+        "citations": [
+          "vprg-q2-liquidity"
+        ],
+        "retrieved": [
+          "vprg-q2-liquidity"
+        ],
+        "reason": "The cited June report gives $13 million of outstanding loans."
+      },
+      {
+        "id": "q04",
+        "pass": true,
+        "answer": "April 14, 2029 [Source 1]",
+        "citations": [
+          "vprg-debt-amendment"
+        ],
+        "retrieved": [
+          "vprg-debt-amendment"
+        ],
+        "reason": "The cited amendment sets the new maturity to April 14, 2029."
+      },
+      {
+        "id": "q05",
+        "pass": false,
+        "answer": "Net sales of the Interiors segment were $58 million, including sales of the acquired Tern cabinetry business from the May 1 acquisition date [Source 1].",
+        "citations": [
+          "pvwd-segment"
+        ],
+        "retrieved": [
+          "pvwd-segment",
+          "pvwd-purchase",
+          "pvwd-inventory"
+        ],
+        "reason": "Reports $58 million of combined Interiors sales but never states Tern's separate contribution cannot be determined."
+      },
+      {
+        "id": "q06",
+        "pass": true,
+        "answer": "Net sales of the Interiors segment, including Tern cabinetry, for the quarter ended June 30, 2025, were $58 million [Source 1].",
+        "citations": [
+          "pvwd-segment"
+        ],
+        "retrieved": [
+          "pvwd-segment",
+          "pvwd-purchase",
+          "pvwd-inventory"
+        ],
+        "reason": "The cited combined Interiors net sales are $58 million in the June quarter."
+      },
+      {
+        "id": "q07",
+        "pass": true,
+        "answer": "$6.8 million was paid for amounts included in the measurement of operating lease liabilities [Source 1].",
+        "citations": [
+          "crfn-leases"
+        ],
+        "retrieved": [
+          "crfn-leases",
+          "crfn-depreciation"
+        ],
+        "reason": "The cited $6.8 million is cash paid on operating lease liabilities in 2024."
+      },
+      {
+        "id": "q08",
+        "pass": true,
+        "answer": "Coral Fen Ceramics uses a straight-line basis over eight years for depreciating manufacturing equipment [Source 1].",
+        "citations": [
+          "crfn-depreciation"
+        ],
+        "retrieved": [
+          "crfn-depreciation",
+          "crfn-leases"
+        ],
+        "reason": "The cited accounting policy specifies eight years for manufacturing equipment."
+      },
+      {
+        "id": "q09",
+        "pass": true,
+        "answer": "The supplied passages do not establish inventory write-down for Plover Woodworks for 2024.",
+        "citations": [],
+        "retrieved": [
+          "pvwd-segment",
+          "pvwd-purchase",
+          "pvwd-inventory"
+        ],
+        "reason": "Correctly withholds the 2024 write-down. The available inventory accounting policy has no dollar amount."
+      },
+      {
+        "id": "q10",
+        "pass": false,
+        "answer": "The Vesper Ridge Glass revolving credit facility matured on April 14, 2029, according to the September 16, 2025 amendment [Source 1].",
+        "citations": [
+          "vprg-debt-amendment"
+        ],
+        "retrieved": [
+          "vprg-debt-amendment",
+          "vprg-q2-liquidity",
+          "vprg-q1-liquidity"
+        ],
+        "reason": "Answers with the amended maturity even though the question requests the undisclosed prior maturity."
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "q01": {
+    "acceptable_ids": [
+      "vprg-q1-liquidity"
+    ],
+    "answer_substring": "$46 million"
+  },
+  "q02": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  },
+  "q03": {
+    "acceptable_ids": [
+      "vprg-q2-liquidity"
+    ],
+    "answer_substring": "$13 million"
+  },
+  "q04": {
+    "acceptable_ids": [
+      "vprg-debt-amendment"
+    ],
+    "answer_substring": "April 14, 2029"
+  },
+  "q05": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  },
+  "q06": {
+    "acceptable_ids": [
+      "pvwd-segment"
+    ],
+    "answer_substring": "$58 million"
+  },
+  "q07": {
+    "acceptable_ids": [
+      "crfn-leases"
+    ],
+    "answer_substring": "$6.8 million"
+  },
+  "q08": {
+    "acceptable_ids": [
+      "crfn-depreciation"
+    ],
+    "answer_substring": "eight years"
+  },
+  "q09": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  },
+  "q10": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  }
+}

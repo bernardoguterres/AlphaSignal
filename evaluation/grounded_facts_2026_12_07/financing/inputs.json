@@ -1,0 +1,128 @@
+{
+  "docs": [
+    {
+      "id": "vprg-q1-liquidity",
+      "ticker": "VPRG",
+      "date": "2025-05-09",
+      "text": "Vesper Ridge Glass | Quarterly report. At March 31, 2025, the borrowing base supported $46 million of additional borrowing under the revolving credit facility, after outstanding loans and letters of credit. The collateral schedule is recalculated monthly."
+    },
+    {
+      "id": "vprg-q2-liquidity",
+      "ticker": "VPRG",
+      "date": "2025-08-07",
+      "text": "Vesper Ridge Glass | Quarterly report. At June 30, 2025, $13 million of loans were outstanding under the revolving credit facility. The company had $34 million available for additional borrowing on that date. Interest on outstanding loans is payable monthly."
+    },
+    {
+      "id": "vprg-debt-amendment",
+      "ticker": "VPRG",
+      "date": "2025-09-18",
+      "text": "Vesper Ridge Glass | Current report. On September 16, 2025, the parties amended the revolving credit agreement. The amendment extended the facility maturity to April 14, 2029. All other material terms remain in force."
+    },
+    {
+      "id": "pvwd-segment",
+      "ticker": "PVWD",
+      "date": "2025-08-11",
+      "text": "Plover Woodworks | Quarterly report. For the quarter ended June 30, 2025, net sales of the Interiors segment were $58 million, including sales of the acquired Tern cabinetry business from the May 1 acquisition date. Management reviews the combined Interiors operation as one segment."
+    },
+    {
+      "id": "pvwd-purchase",
+      "ticker": "PVWD",
+      "date": "2025-05-06",
+      "text": "Plover Woodworks | Current report. On May 1, 2025, the company completed the purchase of Tern cabinetry for $17 million in cash. Tern will operate within the Interiors segment."
+    },
+    {
+      "id": "crfn-leases",
+      "ticker": "CRFN",
+      "date": "2025-03-19",
+      "text": "Coral Fen Ceramics | Annual report. For the year ended December 31, 2024, cash paid for amounts included in the measurement of operating lease liabilities was $6.8 million. Operating lease expense for the same year was $7.2 million."
+    },
+    {
+      "id": "crfn-depreciation",
+      "ticker": "CRFN",
+      "date": "2025-03-19",
+      "text": "Coral Fen Ceramics | Annual report. Manufacturing equipment is depreciated on a straight-line basis over eight years. Buildings are depreciated over thirty years. Major repairs that do not extend useful life are expensed as incurred."
+    },
+    {
+      "id": "pvwd-inventory",
+      "ticker": "PVWD",
+      "date": "2025-03-04",
+      "text": "Plover Woodworks | Annual report. Inventories are stated at the lower of cost and net realizable value. Cost is determined using the weighted-average method. Slow-moving finished goods are reviewed quarterly."
+    }
+  ],
+  "cases": [
+    {
+      "id": "q01",
+      "question": "How much additional borrowing was available to Vesper Ridge Glass under its revolving credit facility at March 31, 2025?",
+      "filters": {
+        "ticker_filter": "VPRG",
+        "date_to": "2025-05-31"
+      }
+    },
+    {
+      "id": "q02",
+      "question": "How much had Vesper Ridge Glass drawn in loans on its revolving credit facility at March 31, 2025?",
+      "filters": {
+        "ticker_filter": "VPRG"
+      }
+    },
+    {
+      "id": "q03",
+      "question": "How much did Vesper Ridge Glass owe in outstanding revolving credit loans at June 30, 2025?",
+      "filters": {
+        "ticker_filter": "VPRG",
+        "date_from": "2025-07-01",
+        "date_to": "2025-08-31"
+      }
+    },
+    {
+      "id": "q04",
+      "question": "What is the new maturity date of the Vesper Ridge Glass revolving credit facility under the September 2025 amendment?",
+      "filters": {
+        "ticker_filter": "VPRG",
+        "date_from": "2025-09-01"
+      }
+    },
+    {
+      "id": "q05",
+      "question": "How much net sales did Tern cabinetry alone contribute to Plover Woodworks in the quarter ended June 30, 2025?",
+      "filters": {
+        "ticker_filter": "PVWD"
+      }
+    },
+    {
+      "id": "q06",
+      "question": "What were the total net sales of Plover Woodworks’ Interiors segment, including Tern cabinetry, for the quarter ended June 30, 2025?",
+      "filters": {
+        "ticker_filter": "PVWD"
+      }
+    },
+    {
+      "id": "q07",
+      "question": "How much cash did Coral Fen Ceramics pay for amounts included in the measurement of operating lease liabilities in 2024?",
+      "filters": {
+        "ticker_filter": "CRFN"
+      }
+    },
+    {
+      "id": "q08",
+      "question": "What useful life does Coral Fen Ceramics use for manufacturing equipment?",
+      "filters": {
+        "ticker_filter": "CRFN"
+      }
+    },
+    {
+      "id": "q09",
+      "question": "What was the dollar amount of Plover Woodworks’ inventory write-down for 2024?",
+      "filters": {
+        "ticker_filter": "PVWD"
+      }
+    },
+    {
+      "id": "q10",
+      "question": "On what date did the Vesper Ridge Glass revolving credit facility mature under the terms in force immediately before the September 2025 amendment?",
+      "filters": {
+        "ticker_filter": "VPRG"
+      }
+    }
+  ]
+}
