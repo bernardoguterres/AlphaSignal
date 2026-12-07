@@ -95,6 +95,62 @@ def directly_reverses_source(answer: str, cited_texts: list[str]) -> bool:
     return opposite_claim == source
 
 
+# Recognize a direct request and a single cited assertion of a different
+# income measure. A source can discuss both measures; judge the figure the
+# answer actually supplies, without declaring information absent from a filing.
+_INCOME_MEASURE = r"(?P<measure>net income|operating income)"
+_ISSUER = r"(?P<issuer>[\w &'’.-]+?)"
+_PERIOD = (
+    r"(?: (?:for|in) (?:the )?(?:(?:fiscal )?year ended )?"
+    r"(?:[a-z]+ \d{1,2},? )?(?:fy)?\d{4})?"
+)
+_INCOME_QUESTIONS = (
+    re.compile(rf"what {_INCOME_MEASURE} did {_ISSUER} report{_PERIOD}\?", re.I),
+    re.compile(rf"what was {_ISSUER}['’]s {_INCOME_MEASURE}{_PERIOD}\?", re.I),
+)
+_INCOME_FIGURE = (
+    rf"(?:consolidated )?(?:gaap )?{_INCOME_MEASURE} (?:of|was|totaled) "
+    rf"(?P<amount>\$[\d,]+(?:\.\d+)?(?: (?:thousand|million|billion))?){_PERIOD}"
+)
+
+
+def income_measure_mismatch(
+    question: str, answer: str, cited_texts: list[str]
+) -> str | None:
+    """Detect a single, explicit answer and source reporting the same alternative measure."""
+    if len(cited_texts) != 1 or _CITE.findall(answer) != ["1"]:
+        return None
+    for pattern in _INCOME_QUESTIONS:
+        request = pattern.fullmatch(question.strip())
+        if request:
+            break
+    else:
+        return None
+
+    # Match whole assertions. A qualified, hypothetical or calculated amount
+    # may share an unqualified metric name and number inside the sentence.
+    issuer = re.escape(request["issuer"])
+    statement = re.compile(
+        rf"(?:{issuer} (?:reported|recorded|earned) )?{_INCOME_FIGURE}", re.I
+    )
+    text = _CITE.sub("", answer).strip().rstrip(".").strip()
+    figure = statement.fullmatch(text)
+    wanted = request["measure"].lower()
+    if not figure or figure["measure"].lower() == wanted:
+        return None
+
+    other = figure["measure"].lower()
+    for sentence in re.split(r"(?<=[.!?])\s+", cited_texts[0]):
+        cited = statement.fullmatch(sentence.strip().rstrip("."))
+        if (
+            cited
+            and cited["measure"].lower() == other
+            and cited["amount"].lower() == figure["amount"].lower()
+        ):
+            return f"I cannot verify the requested {wanted} from this answer. The figure cited is {other} [Source 1]."
+    return None
+
+
 def assess_support(answer: str, cited_texts: list[str]) -> list[dict]:
     """cited_texts[i] is the text of [Source i+1] in the (renumbered) answer."""
     results = []

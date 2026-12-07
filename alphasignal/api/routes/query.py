@@ -13,7 +13,11 @@ from alphasignal.api.dependencies import (
     get_reranker,
     get_retriever,
 )
-from alphasignal.generation.support import assess_support, directly_reverses_source
+from alphasignal.generation.support import (
+    assess_support,
+    directly_reverses_source,
+    income_measure_mismatch,
+)
 from alphasignal.generation import GenerationError
 from alphasignal.api.schemas import Citation, QueryRequest, QueryResponse
 from alphasignal.generation.generator import RAGGenerator
@@ -142,7 +146,11 @@ def query(
 
         answer = generation_result.answer
         cited_texts = [chunk.text for chunk in generation_result.cited_chunks]
-        if directly_reverses_source(answer, cited_texts):
+        mismatch = income_measure_mismatch(request.query, answer, cited_texts)
+        if mismatch:
+            answer = mismatch
+            citation_support = []
+        elif directly_reverses_source(answer, cited_texts):
             answer = (
                 "I cannot verify this answer because the generated claim and its "
                 "cited passage indicate opposite directions or signs [Source 1]."
