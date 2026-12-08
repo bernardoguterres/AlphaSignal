@@ -212,6 +212,56 @@ def qualify_combined_sales(question: str, answer: str, cited_texts: list[str]) -
     )
 
 
+# Restrict the check to a direct rate question and a complete affirmative
+# note/term-loan rate statement. Leave comparisons and multi-part requests alone.
+_DEBT_INSTRUMENT = (
+    r"(?P<instrument>(?:senior )?(?:(?:unsecured|secured) )?(?:notes?|term loans?))"
+)
+_RATE_NAME = r"(?:fixed )?(?:annual )?(?:interest rate|coupon(?: rate)?)"
+_RATE_ISSUER = r"(?:(?!(?:and|or|if|on)\b)[\w&'’-]+ ){1,8}"
+_RATE_QUESTION = re.compile(
+    rf"what (?:(?:is|was) the {_RATE_NAME} (?:on|for)|"
+    rf"{_RATE_NAME} (?:applies to|did {_RATE_ISSUER}(?:agree to )?pay on)) "
+    rf"(?:the|its) {_DEBT_INSTRUMENT}(?: due (?:in )?\d{{4}})?\?",
+    re.I,
+)
+_RATE_STATEMENT = re.compile(
+    rf"(?:a|the|our) {_DEBT_INSTRUMENT}"
+    r"(?: (?:that|which) (?:[\w&'’-]+ ){1,8}in \d{4})? "
+    rf"(?:(?:carries|carry|bears|bear|has|have) (?:a |an )?{_RATE_NAME} of|"
+    r"(?:bears|bear) interest at) \d+(?:\.\d+)?%",
+    re.I,
+)
+
+
+def qualify_instrument_rate(question: str, answer: str, cited_texts: list[str]) -> str:
+    """Qualify a verbatim rate for a different instrument in a single citation."""
+    request = _RATE_QUESTION.fullmatch(question.strip())
+    if not request or len(cited_texts) != 1 or _CITE.findall(answer) != ["1"]:
+        return answer
+
+    claim = " ".join(_CITE.sub("", answer).strip().rstrip(".").split())
+    if not _RATE_STATEMENT.fullmatch(claim):
+        return answer
+
+    wanted = request["instrument"].lower()
+    wanted_kind = r"loans?" if "loan" in wanted else r"notes?"
+    source = " ".join(cited_texts[0].split())
+    # The requested instrument may share this rate or be mentioned in a
+    # refinancing or comparison. A relationship between them needs context.
+    if re.search(
+        rf"\b(?:{wanted_kind}|both|each|all|same|shared|identical)\b", source, re.I
+    ):
+        return answer
+    sentences = re.split(r"(?<=[.!?])\s+", source)
+    if claim.casefold() not in {s.rstrip(".").casefold() for s in sentences}:
+        return answer
+    return (
+        f"{answer.rstrip().rstrip('.')}. I cannot verify the requested rate "
+        f"on the {wanted} from this figure."
+    )
+
+
 def assess_support(answer: str, cited_texts: list[str]) -> list[dict]:
     """cited_texts[i] is the text of [Source i+1] in the (renumbered) answer."""
     results = []
