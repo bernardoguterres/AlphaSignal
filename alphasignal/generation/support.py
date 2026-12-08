@@ -151,6 +151,67 @@ def income_measure_mismatch(
     return None
 
 
+_SALES = r"(?:net |gross )?(?:sales|revenues?)"
+_COMPONENT = r"(?P<component>[\w &’'-]+?)"
+_COMPONENT_QUESTIONS = (
+    re.compile(
+        rf"how much (?:in )?{_SALES} did {_COMPONENT} (?:alone )?contribute\b", re.I
+    ),
+    re.compile(rf"what (?:was|were) {_COMPONENT}['’]s? standalone {_SALES}\b", re.I),
+)
+# Only a single inclusive total qualifies. The list after the amount must name
+# the requested business, without assigning it a figure of its own.
+_AGGREGATE_SALES = re.compile(
+    r"(?P<scope>[\w &'’-]+) (?:was|were|totaled|totalled) "
+    r"[$£€]\d[\d,]*(?:\.\d+)?(?: (?:thousand|million|billion))?,? "
+    r"(?:including|inclusive of) (?P<included>.+)",
+    re.I,
+)
+_ACQUISITION_DATE = (
+    r"(?: (?:from|since) (?:the )?[a-z]+ \d{1,2}(?:,? \d{4})?"
+    r"(?: acquisition date)?)?"
+)
+
+
+def qualify_combined_sales(question: str, answer: str, cited_texts: list[str]) -> str:
+    """Identify a cited combined total presented as a business's separate contribution."""
+    if len(cited_texts) != 1 or _CITE.findall(answer) != ["1"]:
+        return answer
+    for pattern in _COMPONENT_QUESTIONS:
+        request = pattern.match(question.strip())
+        if request:
+            break
+    else:
+        return answer
+
+    # A fallback or second request can explicitly authorize a combined figure.
+    if re.search(r"\b(?:and|or|if|instead)\b", question.strip()[request.end() :], re.I):
+        return answer
+
+    claim = " ".join(_CITE.sub("", answer).strip().rstrip(".").split())
+    total = _AGGREGATE_SALES.fullmatch(claim)
+    if not total or not re.search(rf"\b{_SALES}\b", total["scope"], re.I):
+        return answer
+
+    component = request["component"].strip()
+    inclusion = (
+        rf"(?:(?:the )?{_SALES} (?:of|from) )?(?:the )?(?:acquired )?"
+        rf"{re.escape(component)}(?: business| division| unit| subsidiary)?{_ACQUISITION_DATE}"
+    )
+    if not re.fullmatch(inclusion, total["included"], re.I):
+        return answer
+
+    # Require the complete claim in the citation. Describe the limitation of
+    # this amount, without claiming the entire filing lacks a breakdown.
+    source = " ".join(cited_texts[0].split())
+    if not re.search(rf"\b{re.escape(claim)}(?:[.!?](?:\s|$)|$)", source, re.I):
+        return answer
+    return (
+        f"{answer.rstrip().rstrip('.')}. I cannot verify the separate sales contribution of "
+        f"{component} from this combined figure."
+    )
+
+
 def assess_support(answer: str, cited_texts: list[str]) -> list[dict]:
     """cited_texts[i] is the text of [Source i+1] in the (renumbered) answer."""
     results = []
