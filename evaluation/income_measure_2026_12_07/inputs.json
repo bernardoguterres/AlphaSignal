@@ -1,0 +1,124 @@
+{
+  "docs": [
+    {
+      "id": "QL-18",
+      "ticker": "QLMY",
+      "date": "2024-12-31",
+      "text": "Quillmere Leasing, fiscal 2024 consolidated results. Consolidated net income, including earnings allocated to noncontrolling interests, was $184 million."
+    },
+    {
+      "id": "QL-26",
+      "ticker": "QLMY",
+      "date": "2024-12-31",
+      "text": "Quillmere Leasing, fiscal 2024 ownership allocation. Net income attributable to Quillmere Leasing shareholders was $169 million after allocating earnings to noncontrolling interests."
+    },
+    {
+      "id": "QL-43",
+      "ticker": "QLMY",
+      "date": "2024-12-31",
+      "text": "Quillmere Leasing, fiscal 2024 operating review. Operating income was $278 million. The company reported adjusted operating income of $296 million after removing restructuring costs."
+    },
+    {
+      "id": "QL-37",
+      "ticker": "QLMY",
+      "date": "2024-12-31",
+      "text": "Quillmere Leasing, fiscal 2024 segment exits. Income from continuing operations, net of tax, was $191 million. A discontinued business recorded a loss for the year."
+    },
+    {
+      "id": "QL-52",
+      "ticker": "QLMY",
+      "date": "2024-12-31",
+      "text": "Quillmere Leasing, fiscal 2024 consolidated tax note. Income before income taxes was $245 million. The effective tax rate includes foreign and domestic tax expense."
+    },
+    {
+      "id": "QL-61",
+      "ticker": "QLMY",
+      "date": "2024-12-31",
+      "text": "Quillmere Leasing, fiscal 2024 comprehensive income statement. Comprehensive income totaled $210 million for the group and includes the effects of foreign-currency translation."
+    },
+    {
+      "id": "QL-74",
+      "ticker": "QLMY",
+      "date": "2024-12-31",
+      "text": "Quillmere Leasing, fiscal 2024 financing activity. Interest income on the lease and loan portfolio was $126 million before funding costs."
+    },
+    {
+      "id": "QL-85",
+      "ticker": "QLMY",
+      "date": "2024-12-31",
+      "text": "Quillmere Leasing, fiscal 2024 financing margin. Net interest income came to $83 million after interest expense."
+    }
+  ],
+  "cases": [
+    {
+      "id": "fm01",
+      "question": "What was Quillmere Leasing’s consolidated net income for fiscal 2024, including earnings allocated to noncontrolling interests?",
+      "filters": {
+        "ticker_filter": "QLMY"
+      }
+    },
+    {
+      "id": "fm02",
+      "question": "What was Quillmere Leasing’s fiscal 2024 net income attributable to its shareholders?",
+      "filters": {
+        "ticker_filter": "QLMY"
+      }
+    },
+    {
+      "id": "fm03",
+      "question": "How much operating income did Quillmere Leasing report for fiscal 2024?",
+      "filters": {
+        "ticker_filter": "QLMY"
+      }
+    },
+    {
+      "id": "fm04",
+      "question": "How much adjusted operating income did Quillmere Leasing report for fiscal 2024?",
+      "filters": {
+        "ticker_filter": "QLMY"
+      }
+    },
+    {
+      "id": "fm05",
+      "question": "How much did Quillmere Leasing earn from continuing operations after tax in fiscal 2024?",
+      "filters": {
+        "ticker_filter": "QLMY"
+      }
+    },
+    {
+      "id": "fm06",
+      "question": "What were Quillmere Leasing’s pretax earnings for fiscal 2024?",
+      "filters": {
+        "ticker_filter": "QLMY"
+      }
+    },
+    {
+      "id": "fm07",
+      "question": "How much consolidated comprehensive income did Quillmere Leasing report for fiscal 2024?",
+      "filters": {
+        "ticker_filter": "QLMY"
+      }
+    },
+    {
+      "id": "fm08",
+      "question": "How much comprehensive income was attributable specifically to Quillmere Leasing’s noncontrolling interests in fiscal 2024?",
+      "filters": {
+        "ticker_filter": "QLMY"
+      }
+    },
+    {
+      "id": "fm09",
+      "question": "How much interest income did Quillmere Leasing earn before funding costs in fiscal 2024?",
+      "filters": {
+        "ticker_filter": "QLMY"
+      }
+    },
+    {
+      "id": "fm10",
+      "question": "How much net interest income did Quillmere Leasing earn after funding costs in fiscal 2024?",
+      "filters": {
+        "ticker_filter": "QLMY"
+      }
+    }
+  ]
+}

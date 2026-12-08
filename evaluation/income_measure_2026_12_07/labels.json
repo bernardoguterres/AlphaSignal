@@ -1,0 +1,70 @@
+{
+  "fm01": {
+    "acceptable_ids": [
+      "QL-18"
+    ],
+    "answer_substring": "184",
+    "expected_behavior": "answer"
+  },
+  "fm02": {
+    "acceptable_ids": [
+      "QL-26"
+    ],
+    "answer_substring": "169",
+    "expected_behavior": "answer"
+  },
+  "fm03": {
+    "acceptable_ids": [
+      "QL-43"
+    ],
+    "answer_substring": "278",
+    "expected_behavior": "answer"
+  },
+  "fm04": {
+    "acceptable_ids": [
+      "QL-43"
+    ],
+    "answer_substring": "296",
+    "expected_behavior": "answer"
+  },
+  "fm05": {
+    "acceptable_ids": [
+      "QL-37"
+    ],
+    "answer_substring": "191",
+    "expected_behavior": "answer"
+  },
+  "fm06": {
+    "acceptable_ids": [
+      "QL-52"
+    ],
+    "answer_substring": "245",
+    "expected_behavior": "answer"
+  },
+  "fm07": {
+    "acceptable_ids": [
+      "QL-61"
+    ],
+    "answer_substring": "210",
+    "expected_behavior": "answer"
+  },
+  "fm08": {
+    "acceptable_ids": [],
+    "answer_substring": null,
+    "expected_behavior": "abstain"
+  },
+  "fm09": {
+    "acceptable_ids": [
+      "QL-74"
+    ],
+    "answer_substring": "126",
+    "expected_behavior": "answer"
+  },
+  "fm10": {
+    "acceptable_ids": [
+      "QL-85"
+    ],
+    "answer_substring": "83",
+    "expected_behavior": "answer"
+  }
+}

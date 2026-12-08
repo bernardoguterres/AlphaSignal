@@ -11,7 +11,10 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(project_root))
 
-from alphasignal.retrieval.evaluator import RetrievalEvaluator
+from alphasignal.retrieval.evaluator import (
+    RetrievalEvaluator,
+    validate_relevant_chunk_ids,
+)
 from alphasignal.retrieval.reranker import CrossEncoderReranker
 from alphasignal.retrieval.retriever import HybridRetriever
 from alphasignal.scripts._common import build_storage_components, load_config
@@ -51,13 +54,14 @@ CONFIGS_TO_BENCHMARK = [
 ]
 
 
-def run_benchmark_config(config_spec, base_config, golden_set_path):
+def run_benchmark_config(config_spec, base_config, golden_set_path, evaluator=None):
     """Run benchmark for a specific configuration.
 
     Args:
         config_spec: Configuration specification dict
         base_config: Base system configuration
         golden_set_path: Path to golden set JSON
+        evaluator: Evaluator sharing the validated labels across configurations
 
     Returns:
         Dictionary with benchmark results
@@ -89,7 +93,8 @@ def run_benchmark_config(config_spec, base_config, golden_set_path):
     retriever.build_bm25_index()
 
     # Initialize evaluator
-    evaluator = RetrievalEvaluator(str(golden_set_path))
+    if evaluator is None:
+        evaluator = RetrievalEvaluator(str(golden_set_path))
 
     # Initialize reranker if this config calls for it
     reranker = CrossEncoderReranker() if config_spec["reranking"] else None
@@ -109,9 +114,9 @@ def run_benchmark_config(config_spec, base_config, golden_set_path):
 
     return {
         "config_name": config_spec["name"],
-        "mrr_at_10": round(eval_results.mrr, 3),
-        "ndcg_at_5": round(eval_results.ndcg_at_5, 3),
-        "hit_at_3": round(eval_results.hit_at_3, 3),
+        "mrr_at_10": eval_results.mrr,
+        "ndcg_at_5": eval_results.ndcg_at_5,
+        "hit_at_3": eval_results.hit_at_3,
         "avg_latency_ms": avg_latency_ms,
         "num_queries": eval_results.num_queries,
     }
@@ -155,6 +160,7 @@ def load_and_validate_retrieval_golden_set(golden_set_path: Path) -> list[dict]:
                 f"{entry.get('id', entry)!r} is missing 'relevant_chunk_ids' "
                 "- malformed retrieval golden set schema."
             )
+        validate_relevant_chunk_ids(entry)
 
     annotated = [q for q in golden_set if q.get("relevant_chunk_ids")]
     if not annotated:
@@ -170,7 +176,7 @@ def load_and_validate_retrieval_golden_set(golden_set_path: Path) -> list[dict]:
     return golden_set
 
 
-def main():
+def main() -> int:
     """Run benchmarks across all configurations."""
     print("=" * 80)
     print("AlphaSignal Retrieval Benchmark")
@@ -185,7 +191,7 @@ def main():
         golden_set = load_and_validate_retrieval_golden_set(golden_set_path)
     except (FileNotFoundError, ValueError) as e:
         print(str(e))
-        return
+        return 1
 
     print(f"Loaded golden set with {len(golden_set)} questions")
 
@@ -194,15 +200,18 @@ def main():
         print(
             f"WARNING: Only {len(annotated)}/{len(golden_set)} questions are annotated!"
         )
-        print("Run annotate_golden_set.py first for accurate results.")
+        print("Metrics cover only the annotated questions.")
         print()
 
     # Run benchmarks
     results = []
+    evaluator = RetrievalEvaluator(str(golden_set_path), golden_set=golden_set)
 
     for config_spec in CONFIGS_TO_BENCHMARK:
         try:
-            result = run_benchmark_config(config_spec, config, golden_set_path)
+            result = run_benchmark_config(
+                config_spec, config, golden_set_path, evaluator
+            )
             results.append(result)
         except Exception as e:
             logger.error(
@@ -211,10 +220,10 @@ def main():
             results.append(
                 {
                     "config_name": config_spec["name"],
-                    "mrr_at_10": 0.0,
-                    "ndcg_at_5": 0.0,
-                    "hit_at_3": 0.0,
-                    "avg_latency_ms": 0,
+                    "mrr_at_10": None,
+                    "ndcg_at_5": None,
+                    "hit_at_3": None,
+                    "avg_latency_ms": None,
                     "num_queries": 0,
                     "error": str(e),
                 }
@@ -231,6 +240,9 @@ def main():
     print("-" * 80)
 
     for result in results:
+        if "error" in result:
+            print(f"{result['config_name']:<45} | Failed: {result['error']}")
+            continue
         print(
             f"{result['config_name']:<45} | "
             f"{result['mrr_at_10']:>7.3f} | "
@@ -243,6 +255,7 @@ def main():
 
     # Save results
     results_path = project_root / "data" / "benchmark_results.json"
+    results_path.parent.mkdir(exist_ok=True)
     with open(results_path, "w") as f:
         json.dump(
             {
@@ -258,9 +271,16 @@ def main():
     logger.info(f"Saved benchmark results to {results_path}")
 
     # Check if best config meets threshold
-    best_result = max(results, key=lambda x: x["mrr_at_10"])
-    print(f"\nBest configuration: {best_result['config_name']}")
-    print(f"  MRR@10: {best_result['mrr_at_10']:.3f}")
+    completed = [row for row in results if "error" not in row]
+    if not completed:
+        print("No configuration completed. Retrieval quality could not be measured.")
+        return 1
+
+    incomplete = len(completed) != len(results)
+    best_result = max(completed, key=lambda row: row["mrr_at_10"])
+    label = "Best completed configuration" if incomplete else "Best configuration"
+    print(f"\n{label}: {best_result['config_name']}")
+    print(f"  MRR@10: {best_result['mrr_at_10']:.6g}")
 
     if best_result["mrr_at_10"] < 0.5:
         print()
@@ -272,7 +292,8 @@ def main():
         print("  - Adding more diverse training data")
 
     print()
+    return 1 if incomplete else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

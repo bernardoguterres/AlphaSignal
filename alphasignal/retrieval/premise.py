@@ -18,6 +18,7 @@ _SIGNED = (
     (re.compile(r"\bloss(es)?\s+per\s+share\b", re.I), "earnings per share"),
     (re.compile(r"\bgross\s+loss\b", re.I), "gross profit"),
 )
+_PRETAX_RESULT = re.compile(r"\bpre[- ]?tax\s+(?:earnings|income|profit)\b", re.I)
 _DIRECTION = re.compile(
     r"\b(declin\w*|decreas\w*|fall|fell|fallen|drop\w*|shr[ia]nk\w*|contract\w*"
     r"|increas\w*|ris(e|en|ing)|rose|gr[eo]w\w*)\b",
@@ -27,6 +28,9 @@ _DIRECTION = re.compile(
 
 def retrieval_query(question: str) -> str:
     """The question plus neutral measure / both-direction terms, for search."""
+    # Use the financial-statement line item in its original context, including
+    # any negation or basis qualifier. The generator receives the original question.
+    question = _PRETAX_RESULT.sub(r"\g<0> (income before income taxes)", question)
     extra = [neutral for rx, neutral in _SIGNED if rx.search(question)]
     if _DIRECTION.search(question):
         extra.append("increased decreased compared with the prior year")

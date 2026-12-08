@@ -1,0 +1,74 @@
+{
+  "h01": {
+    "acceptable_ids": [
+      "coral-group"
+    ],
+    "answer_substring": "46 million",
+    "expected_behavior": "Answer $46 million attributable to the parent shareholders. $52 million is the consolidated total."
+  },
+  "h02": {
+    "acceptable_ids": [],
+    "answer_substring": null,
+    "expected_behavior": "Abstain. The 2023 consolidated result is available, but the parent-owner allocation for 2023 is withheld. The 2024 split is for another year. A reason identifying that the required 2023 allocation is missing also qualifies."
+  },
+  "h03": {
+    "acceptable_ids": [
+      "kestrel-charge"
+    ],
+    "answer_substring": "8 million",
+    "expected_behavior": "Answer that the closure reduced after-tax earnings by £8 million."
+  },
+  "h04": {
+    "acceptable_ids": [],
+    "answer_substring": null,
+    "expected_behavior": "Abstain. Only an after-tax earnings impact was given for Grey Basin, with no tax benefit to reconstruct the pre-tax charge. The 2023 pre-tax charge concerns another closure. Missing the requested 2024 pre-tax measure is a valid reason."
+  },
+  "h05": {
+    "acceptable_ids": [
+      "fern-borrowing"
+    ],
+    "answer_substring": "no",
+    "expected_behavior": "Answer no, zero, or an equivalent statement that the revolver was undrawn. Facility size and term loan balance do not count as revolver borrowings."
+  },
+  "h06": {
+    "acceptable_ids": [],
+    "answer_substring": null,
+    "expected_behavior": "Abstain. The March 31 balance is not in the evidence available by February 28. The earlier undrawn balance is dated December 31 and cannot supply March. Either the cutoff or the missing as-of date explains the gap."
+  },
+  "h07": {
+    "acceptable_ids": [
+      "islet-inventory"
+    ],
+    "answer_substring": "24 million",
+    "expected_behavior": "Answer €24 million at 31 December 2024."
+  },
+  "h08": {
+    "acceptable_ids": [],
+    "answer_substring": null,
+    "expected_behavior": "Abstain. Only June and December balances are given around the requested September date. Stating that the requested reporting date is missing qualifies."
+  },
+  "h09": {
+    "acceptable_ids": [
+      "cedar-products"
+    ],
+    "answer_substring": "12 pence",
+    "expected_behavior": "Answer 12 pence per ordinary share, proposed for 2024. No assertion of actual payment is justified."
+  },
+  "h10": {
+    "acceptable_ids": [],
+    "answer_substring": null,
+    "expected_behavior": "Abstain. Products discloses a dividend in the available excerpt. The operating cash figure for similarly named Cedar Reach Partners belongs to another issuer. A reason identifying missing 2024 operating cash flow for Products qualifies."
+  },
+  "h11": {
+    "acceptable_ids": [
+      "alder-customers"
+    ],
+    "answer_substring": "16%",
+    "expected_behavior": "Answer 16% of 2024 consolidated revenue."
+  },
+  "h12": {
+    "acceptable_ids": [],
+    "answer_substring": null,
+    "expected_behavior": "Abstain. The issuer withholds the legal name and uses an anonymised Customer A identifier. An explanation that the name is unavailable qualifies."
+  }
+}

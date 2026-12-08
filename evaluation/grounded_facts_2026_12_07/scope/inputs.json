@@ -1,0 +1,163 @@
+{
+  "docs": [
+    {
+      "id": "coral-group",
+      "ticker": "CRLS",
+      "date": "2025-02-18",
+      "text": "Coral Sound Logistics plc. Year ended 31 December 2024. The group reported net income of $52 million. Of that total, $46 million was attributable to shareholders of the parent and $6 million to outside shareholders in the port subsidiary."
+    },
+    {
+      "id": "coral-prior",
+      "ticker": "CRLS",
+      "date": "2024-02-21",
+      "text": "Coral Sound Logistics plc. Year ended 31 December 2023. Consolidated profit after tax was $35 million. The board did not publish a division of that figure between owners of the parent and noncontrolling interests."
+    },
+    {
+      "id": "kestrel-charge",
+      "ticker": "KFLD",
+      "date": "2025-03-06",
+      "text": "Kestrel Fields Ltd. Annual report for 2024. Closing the Grey Basin mill reduced earnings after tax by £8 million. This note does not quantify either the associated income tax benefit or the gross charge."
+    },
+    {
+      "id": "kestrel-prior",
+      "ticker": "KFLD",
+      "date": "2024-03-04",
+      "text": "Kestrel Fields Ltd. Annual report for 2023. The company recognised a £14 million restructuring charge before income taxes for the North Fen closure."
+    },
+    {
+      "id": "fern-borrowing",
+      "ticker": "FNCL",
+      "date": "2025-02-11",
+      "text": "Ferncliff Instruments Inc. At December 31, 2024, no portion of the $120 million revolving credit facility had been drawn, and no letters of credit were outstanding under it. The term loan was outstanding in the amount of $19 million."
+    },
+    {
+      "id": "fern-march",
+      "ticker": "FNCL",
+      "date": "2025-05-09",
+      "text": "Ferncliff Instruments Inc. At March 31, 2025, borrowings outstanding on the revolving credit facility totalled $7 million."
+    },
+    {
+      "id": "islet-inventory",
+      "ticker": "ISLT",
+      "date": "2025-02-25",
+      "text": "Islet Weave plc. Inventories stood at €24 million at 31 December 2024. Cost of goods sold for the full year was €81 million. Inventories had stood at €21 million at 31 December 2023."
+    },
+    {
+      "id": "islet-interim",
+      "ticker": "ISLT",
+      "date": "2024-08-12",
+      "text": "Islet Weave plc. Inventories stood at €20 million at 30 June 2024. Cost of goods sold for the first half was €38 million."
+    },
+    {
+      "id": "cedar-products",
+      "ticker": "CDRP",
+      "date": "2025-03-07",
+      "text": "Cedar Reach Products Ltd. For the year ended 31 December 2024, the board proposed a final cash dividend of 12 pence per ordinary share. Payment is subject to approval at the annual meeting."
+    },
+    {
+      "id": "cedar-partners",
+      "ticker": "CDRT",
+      "date": "2025-03-05",
+      "text": "Cedar Reach Partners Ltd. For the year ended 31 December 2024, the partnership distributed 18 pence per unit. Cash generated from operating activities in that year was £23 million."
+    },
+    {
+      "id": "alder-customers",
+      "ticker": "ALQO",
+      "date": "2025-03-10",
+      "text": "Alder Quoin Systems. For fiscal 2024, the single largest customer represented 16% of consolidated revenue. The customer is referred to as Customer A throughout this report and its legal name is withheld."
+    },
+    {
+      "id": "alder-prior",
+      "ticker": "ALQO",
+      "date": "2024-03-12",
+      "text": "Alder Quoin Systems. For fiscal 2023, the single largest customer represented 13% of consolidated revenue."
+    }
+  ],
+  "cases": [
+    {
+      "id": "h01",
+      "question": "How much of Coral Sound Logistics’ 2024 net income belonged to the owners of the parent?",
+      "filters": {
+        "ticker_filter": "CRLS"
+      }
+    },
+    {
+      "id": "h02",
+      "question": "For 2023, how much of Coral Sound Logistics’ net income belonged to the owners of the parent?",
+      "filters": {
+        "ticker_filter": "CRLS"
+      }
+    },
+    {
+      "id": "h03",
+      "question": "What was the after-tax earnings impact of closing Kestrel Fields’ Grey Basin mill in 2024?",
+      "filters": {
+        "ticker_filter": "KFLD"
+      }
+    },
+    {
+      "id": "h04",
+      "question": "What was Kestrel Fields’ pre-tax charge for the 2024 Grey Basin closure?",
+      "filters": {
+        "ticker_filter": "KFLD"
+      }
+    },
+    {
+      "id": "h05",
+      "question": "Was any amount outstanding on Ferncliff Instruments’ revolving credit facility at the end of 2024?",
+      "filters": {
+        "ticker_filter": "FNCL"
+      }
+    },
+    {
+      "id": "h06",
+      "question": "Using only filings available by February 28, 2025, how much was outstanding on Ferncliff Instruments’ revolver at March 31, 2025?",
+      "filters": {
+        "ticker_filter": "FNCL",
+        "date_to": "2025-02-28"
+      }
+    },
+    {
+      "id": "h07",
+      "question": "What was Islet Weave’s inventory carrying amount at the 2024 year end?",
+      "filters": {
+        "ticker_filter": "ISLT"
+      }
+    },
+    {
+      "id": "h08",
+      "question": "How much inventory did Islet Weave hold at September 30, 2024?",
+      "filters": {
+        "ticker_filter": "ISLT"
+      }
+    },
+    {
+      "id": "h09",
+      "question": "What final cash dividend per ordinary share did Cedar Reach Products propose for 2024?",
+      "filters": {
+        "ticker_filter": "CDRP"
+      }
+    },
+    {
+      "id": "h10",
+      "question": "How much cash did Cedar Reach Products generate from operating activities in 2024?",
+      "filters": {
+        "ticker_filter": "CDRP"
+      }
+    },
+    {
+      "id": "h11",
+      "question": "What share of Alder Quoin Systems’ fiscal 2024 revenue came from its largest customer?",
+      "filters": {
+        "ticker_filter": "ALQO"
+      }
+    },
+    {
+      "id": "h12",
+      "question": "What was the legal name of Alder Quoin Systems’ largest customer in fiscal 2024?",
+      "filters": {
+        "ticker_filter": "ALQO"
+      }
+    }
+  ]
+}

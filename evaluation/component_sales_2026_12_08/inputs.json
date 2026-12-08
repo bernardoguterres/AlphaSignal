@@ -1,0 +1,98 @@
+{
+  "docs": [
+    {
+      "id": "d71",
+      "ticker": "TABR",
+      "date": "2025-03-03",
+      "text": "In fiscal 2024, Tallowbrook Robotics earned $76.4 million in combined revenue from calibration and maintenance services. Tallowbrook reports the two service lines together."
+    },
+    {
+      "id": "d72",
+      "ticker": "TABR",
+      "date": "2025-03-03",
+      "text": "For fiscal 2024, Tallowbrook Robotics reported installation revenue of $18.9 million as a separate service line."
+    },
+    {
+      "id": "d73",
+      "ticker": "ODET",
+      "date": "2025-04-18",
+      "text": "On April 14, 2025, Odetta Packaging issued $63 million principal amount of senior unsecured notes due in 2031. The proceeds were designated for a mill upgrade."
+    },
+    {
+      "id": "d74",
+      "ticker": "ODET",
+      "date": "2025-04-18",
+      "text": "A term loan that Odetta Packaging took out in 2023 carries a fixed annual interest rate of 5.40%. It is secured by the company's converting equipment."
+    },
+    {
+      "id": "d75",
+      "ticker": "CSBR",
+      "date": "2025-03-25",
+      "text": "At the end of fiscal 2024, Casbar Instruments employed 842 people across its calibration laboratories."
+    },
+    {
+      "id": "d76",
+      "ticker": "CSBR",
+      "date": "2025-03-25",
+      "text": "Casbar Instruments operated 17 calibration laboratories at the end of fiscal 2024."
+    }
+  ],
+  "cases": [
+    {
+      "id": "c01",
+      "question": "How much calibration revenue did Tallowbrook Robotics earn on its own in fiscal 2024?",
+      "filters": {
+        "ticker_filter": "TABR"
+      }
+    },
+    {
+      "id": "c02",
+      "question": "What was the principal amount of the senior unsecured notes Odetta Packaging issued in April 2025?",
+      "filters": {
+        "ticker_filter": "ODET"
+      }
+    },
+    {
+      "id": "c03",
+      "question": "How many people worked in Casbar Instruments’ calibration laboratories at the end of fiscal 2024?",
+      "filters": {
+        "ticker_filter": "CSBR"
+      }
+    },
+    {
+      "id": "c04",
+      "question": "How much revenue did calibration and maintenance services together generate for Tallowbrook Robotics in fiscal 2024?",
+      "filters": {
+        "ticker_filter": "TABR"
+      }
+    },
+    {
+      "id": "c05",
+      "question": "What annual interest rate did Odetta Packaging agree to pay on its senior unsecured notes due in 2031?",
+      "filters": {
+        "ticker_filter": "ODET"
+      }
+    },
+    {
+      "id": "c06",
+      "question": "What installation revenue did Tallowbrook Robotics report for fiscal 2024?",
+      "filters": {
+        "ticker_filter": "TABR"
+      }
+    },
+    {
+      "id": "c07",
+      "question": "How many calibration laboratories did Casbar Instruments open during fiscal 2024?",
+      "filters": {
+        "ticker_filter": "CSBR"
+      }
+    },
+    {
+      "id": "c08",
+      "question": "What fixed annual interest rate applies to the term loan Odetta Packaging took out in 2023?",
+      "filters": {
+        "ticker_filter": "ODET"
+      }
+    }
+  ]
+}

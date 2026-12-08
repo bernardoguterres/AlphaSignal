@@ -481,7 +481,10 @@ def test_query_endpoint_handles_openai_error(client):
     assert response.status_code == 503
 
 
-@pytest.mark.parametrize("failure", ["provider", "malformed_response"])
+@pytest.mark.parametrize(
+    "failure",
+    ["provider", "malformed_response", None, "   ", "[Source 999]", "[Source 1]"],
+)
 def test_query_generation_failure_returns_503_and_records_error(
     client, mock_retrieved_chunks, failure
 ):
@@ -499,8 +502,11 @@ def test_query_generation_failure_returns_503_and_records_error(
     ) as create:
         if failure == "provider":
             create.side_effect = OpenAIError("provider unavailable: private detail")
-        else:
+        elif failure == "malformed_response":
             create.return_value.choices = []
+        else:
+            create.return_value.choices[0].message.content = failure
+            create.return_value.usage = None
         response = client.post("/query/", json={"query": "What is the revenue?"})
 
     assert response.status_code == 503

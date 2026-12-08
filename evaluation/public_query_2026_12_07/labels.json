@@ -1,0 +1,90 @@
+{
+  "q01": {
+    "acceptable_ids": [
+      "f101"
+    ],
+    "answer_substring": "$42.8 million"
+  },
+  "q02": {
+    "acceptable_ids": [
+      "f102"
+    ],
+    "answer_substring": "$51.3 million"
+  },
+  "q03": {
+    "acceptable_ids": [
+      "f104"
+    ],
+    "answer_substring": "$24.8 million"
+  },
+  "q04": {
+    "acceptable_ids": [
+      "f101"
+    ],
+    "answer_substring": "$42.8 million"
+  },
+  "q05": {
+    "acceptable_ids": [
+      "f103"
+    ],
+    "answer_substring": "$47.6 million"
+  },
+  "q06": {
+    "acceptable_ids": [
+      "f105"
+    ],
+    "answer_substring": "18,420"
+  },
+  "q07": {
+    "acceptable_ids": [
+      "f107"
+    ],
+    "answer_substring": "38.4%"
+  },
+  "q08": {
+    "acceptable_ids": [
+      "f108"
+    ],
+    "answer_substring": "40.1%"
+  },
+  "q09": {
+    "acceptable_ids": [
+      "f106"
+    ],
+    "answer_substring": "36.2%"
+  },
+  "q10": {
+    "acceptable_ids": [
+      "f110"
+    ],
+    "answer_substring": "$12.4 million"
+  },
+  "q11": {
+    "acceptable_ids": [
+      "f109"
+    ],
+    "answer_substring": "$8.7 million"
+  },
+  "q12": {
+    "acceptable_ids": [
+      "f111"
+    ],
+    "answer_substring": "$93.5 million"
+  },
+  "q13": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  },
+  "q14": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  },
+  "q15": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  },
+  "q16": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  }
+}
