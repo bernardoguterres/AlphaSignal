@@ -17,6 +17,7 @@ from alphasignal.generation.support import (
     assess_support,
     directly_reverses_source,
     income_measure_mismatch,
+    qualify_combined_sales,
 )
 from alphasignal.generation import GenerationError
 from alphasignal.api.schemas import Citation, QueryRequest, QueryResponse
@@ -158,6 +159,7 @@ def query(
             citation_support = []
         else:
             citation_support = assess_support(answer, cited_texts)
+            answer = qualify_combined_sales(request.query, answer, cited_texts)
 
         # Get retrieval scores from reranked chunks
         retrieval_scores = [

@@ -1,0 +1,44 @@
+{
+  "c01": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  },
+  "c02": {
+    "acceptable_ids": [
+      "d73"
+    ],
+    "answer_substring": "$63 million"
+  },
+  "c03": {
+    "acceptable_ids": [
+      "d75"
+    ],
+    "answer_substring": "842"
+  },
+  "c04": {
+    "acceptable_ids": [
+      "d71"
+    ],
+    "answer_substring": "$76.4 million"
+  },
+  "c05": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  },
+  "c06": {
+    "acceptable_ids": [
+      "d72"
+    ],
+    "answer_substring": "$18.9 million"
+  },
+  "c07": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  },
+  "c08": {
+    "acceptable_ids": [
+      "d74"
+    ],
+    "answer_substring": "5.40%"
+  }
+}

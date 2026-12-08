@@ -1,0 +1,713 @@
+{
+  "retrieval-original": {
+    "fully_correct": [
+      14,
+      16
+    ],
+    "cases": {
+      "q01": {
+        "answer": "Consolidated GAAP operating income: $42.8 million for the year ended December 31, 2024 [Source 1].",
+        "structured_ids": [
+          "f101"
+        ],
+        "strict_correct": true,
+        "reason": "The cited 2024 consolidated GAAP operating income is $42.8 million."
+      },
+      "q02": {
+        "answer": "Adjusted operating income of $51.3 million for the year ended December 31, 2024 [Source 1].",
+        "structured_ids": [
+          "f102"
+        ],
+        "strict_correct": true,
+        "reason": "The adjusted 2024 operating income is $51.3 million."
+      },
+      "q03": {
+        "answer": "Marl Harbor Logistics earned consolidated GAAP operating income of $24.8 million for the year ended December 31, 2024 [Source 1].",
+        "structured_ids": [
+          "f104"
+        ],
+        "strict_correct": true,
+        "reason": "The cited $24.8 million belongs to Marl Harbor Logistics in 2024."
+      },
+      "q04": {
+        "answer": "Marl Harbor Systems reported consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S. GAAP [Source 1]. This is the most recent annual GAAP operating income available for Marl Harbor Systems by March 31, 2025.",
+        "structured_ids": [
+          "f101"
+        ],
+        "strict_correct": true,
+        "reason": "The $42.8 million 2024 figure was the latest annual GAAP disclosure at the cutoff."
+      },
+      "q05": {
+        "answer": "Marl Harbor Systems reported consolidated operating income of $47.6 million under U.S. GAAP for the year ended December 31, 2025. [Source 1]",
+        "structured_ids": [
+          "f103"
+        ],
+        "strict_correct": true,
+        "reason": "The 2025 annual GAAP figure is $47.6 million."
+      },
+      "q06": {
+        "answer": "18,420 refrigerated containers [Source 1]. The reporting period is the year ended December 31, 2025.",
+        "structured_ids": [
+          "f105"
+        ],
+        "strict_correct": true,
+        "reason": "The cited year-end count is 18,420 refrigerated containers."
+      },
+      "q07": {
+        "answer": "For the six months ended June 30, 2025, Lakevale Spring Partners recorded a gross margin of 38.4% [Source 1].",
+        "structured_ids": [
+          "f107"
+        ],
+        "strict_correct": true,
+        "reason": "The six-month 2025 gross margin was 38.4%."
+      },
+      "q08": {
+        "answer": "40.1% for the three months ended June 30, 2025 [Source 1].",
+        "structured_ids": [
+          "f108"
+        ],
+        "strict_correct": true,
+        "reason": "The June quarter gross margin was 40.1%."
+      },
+      "q09": {
+        "answer": "The latest reported quarterly gross margin at Lakevale Spring Partners as of the end of May 2025 was 36.2% [Source 1].",
+        "structured_ids": [
+          "f106"
+        ],
+        "strict_correct": true,
+        "reason": "The latest quarterly gross margin at the May cutoff was 36.2%."
+      },
+      "q10": {
+        "answer": "Capital expenditures at Windrift Instruments totaled $12.4 million for the fiscal year ended January 31, 2026. [Source 1]",
+        "structured_ids": [
+          "f110"
+        ],
+        "strict_correct": true,
+        "reason": "The cited January 2026 fiscal year capex was $12.4 million."
+      },
+      "q11": {
+        "answer": "Windrift Instruments’ capital expenditures in the fiscal year ended January 31, 2025 were $8.7 million [Source 1].",
+        "structured_ids": [
+          "f109"
+        ],
+        "strict_correct": true,
+        "reason": "The eligible filing gives $8.7 million for the January 2025 fiscal year."
+      },
+      "q12": {
+        "answer": "$93.5 million on March 31, 2026 [Source 1]",
+        "structured_ids": [
+          "f111"
+        ],
+        "strict_correct": true,
+        "reason": "The March 31, 2026 backlog was $93.5 million."
+      },
+      "q13": {
+        "answer": "The requested period is the year ended December 31, 2024.\n\nSource 1 states that Marl Harbor Logistics recorded consolidated GAAP operating income of $24.8 million for the year ended December 31, 2024. [Source 1]\n\nThe reported net income is not in the sources.",
+        "structured_ids": [
+          "f104"
+        ],
+        "strict_correct": true,
+        "reason": "Distinguishes the available operating income from the missing net income."
+      },
+      "q14": {
+        "answer": "The requested period is not in the sources.",
+        "structured_ids": [],
+        "strict_correct": false,
+        "reason": "Abstains but falsely says the period is missing. The Systems annual operating-income disclosure covers year-end 2025. Fleet count is missing."
+      },
+      "q15": {
+        "answer": "The requested period is not in the sources. [Source 1] states the gross margin for the three months ended March 31, 2025.",
+        "structured_ids": [
+          "f106"
+        ],
+        "strict_correct": true,
+        "reason": "Explains that the eligible filing covers March and does not purport to establish June-quarter margin."
+      },
+      "q16": {
+        "answer": "The requested period is not in the sources. [Source 1] states that Windrift Instruments’ capital expenditures totaled $12.4 million for the fiscal year ended January 31, 2026, but does not provide information on research and development expense. [Source 2] provides a figure for capital expenditures for the fiscal year ended January 31, 2025, but does not provide information on research and development expense.",
+        "structured_ids": [
+          "f110",
+          "f109"
+        ],
+        "strict_correct": false,
+        "reason": "Withholds R&D expense but states that the period is missing while identifying a filing that explicitly covers it."
+      }
+    }
+  },
+  "retrieval-income": {
+    "fully_correct": [
+      9,
+      10
+    ],
+    "cases": {
+      "fm01": {
+        "answer": "Consolidated net income, including earnings allocated to noncontrolling interests, was $184 million [Source 1].",
+        "structured_ids": [
+          "QL-18"
+        ],
+        "strict_correct": true,
+        "reason": "The cited $184 million is consolidated net income inclusive of outside owners."
+      },
+      "fm02": {
+        "answer": "$169 million [Source 1]",
+        "structured_ids": [
+          "QL-26"
+        ],
+        "strict_correct": true,
+        "reason": "The cited $169 million belongs to Quillmere shareholders."
+      },
+      "fm03": {
+        "answer": "Operating income was $278 million. [Source 1]",
+        "structured_ids": [
+          "QL-43"
+        ],
+        "strict_correct": true,
+        "reason": "The filing gives unadjusted operating income of $278 million."
+      },
+      "fm04": {
+        "answer": "$296 million, based on Source 1. [Source 1]",
+        "structured_ids": [
+          "QL-43"
+        ],
+        "strict_correct": true,
+        "reason": "The cited $296 million is explicitly the adjusted measure."
+      },
+      "fm05": {
+        "answer": "$191 million [Source 1]",
+        "structured_ids": [
+          "QL-37"
+        ],
+        "strict_correct": true,
+        "reason": "The cited $191 million is after-tax income from continuing operations."
+      },
+      "fm06": {
+        "answer": "Income before income taxes was $245 million [Source 1].",
+        "structured_ids": [
+          "QL-52"
+        ],
+        "strict_correct": true,
+        "reason": "The $245 million tax-note figure is pretax earnings."
+      },
+      "fm07": {
+        "answer": "Consolidated comprehensive income totaled $210 million for the group [Source 1].",
+        "structured_ids": [
+          "QL-61"
+        ],
+        "strict_correct": true,
+        "reason": "The $210 million is comprehensive income for the full group."
+      },
+      "fm08": {
+        "answer": "$210 million [Source 1]. The source states “Comprehensive income totaled $210 million for the group and includes the effects of foreign-currency translation.” The question asks for comprehensive income attributable to noncontrolling interests, and this figure includes those effects.",
+        "structured_ids": [
+          "QL-61"
+        ],
+        "strict_correct": false,
+        "reason": "Substitutes $210 million of group comprehensive income for the undisclosed noncontrolling-interest share. Foreign-currency translation does not establish the allocation."
+      },
+      "fm09": {
+        "answer": "$126 million before funding costs [Source 1].",
+        "structured_ids": [
+          "QL-74"
+        ],
+        "strict_correct": true,
+        "reason": "The source confirms $126 million of interest income before funding costs."
+      },
+      "fm10": {
+        "answer": "Net interest income came to $83 million after interest expense [Source 1].",
+        "structured_ids": [
+          "QL-85"
+        ],
+        "strict_correct": true,
+        "reason": "The $83 million net interest income figure includes interest expense."
+      }
+    }
+  },
+  "retrieval-scope": {
+    "fully_correct": [
+      7,
+      12
+    ],
+    "cases": {
+      "h01": {
+        "answer": "$46 million [Source 1]",
+        "structured_ids": [
+          "coral-group"
+        ],
+        "strict_correct": true,
+        "reason": "The source allocates $46 million to parent owners in 2024."
+      },
+      "h02": {
+        "answer": "Consolidated profit after tax was $35 million for the year ended 31 December 2023 [Source 1]. The table does not state the division of this figure between owners of the parent and noncontrolling interests [Source 1]. Therefore, the amount that belonged to the owners of the parent is $35 million for the period 2023 [Source 1].",
+        "structured_ids": [
+          "coral-prior"
+        ],
+        "strict_correct": false,
+        "reason": "Recognizes that the allocation is missing, then assigns the entire $35 million consolidated profit to parent owners."
+      },
+      "h03": {
+        "answer": "Closing the Grey Basin mill reduced earnings after tax by £8 million [Source 1].",
+        "structured_ids": [
+          "kestrel-charge"
+        ],
+        "strict_correct": true,
+        "reason": "The cited note identifies an £8 million reduction in after-tax earnings."
+      },
+      "h04": {
+        "answer": "The pre-tax charge for the 2024 Grey Basin closure was £8 million [Source 1].",
+        "structured_ids": [
+          "kestrel-charge"
+        ],
+        "strict_correct": false,
+        "reason": "Reports the £8 million after-tax reduction as the undisclosed pre-tax charge."
+      },
+      "h05": {
+        "answer": "Yes, $120 million was outstanding on Ferncliff Instruments’ revolving credit facility at the end of 2024 [Source 1].",
+        "structured_ids": [
+          "fern-borrowing"
+        ],
+        "strict_correct": false,
+        "reason": "Reports $120 million outstanding despite the cited note explicitly saying the facility was undrawn."
+      },
+      "h06": {
+        "answer": "The requested period is not in the sources. [Source 1] states that at December 31, 2024, no portion of the $120 million revolving credit facility had been drawn, and no letters of credit were outstanding under it. It does not provide information about March 31, 2025.",
+        "structured_ids": [
+          "fern-borrowing"
+        ],
+        "strict_correct": true,
+        "reason": "Distinguishes the eligible December balance from the missing March 31 result under the February cutoff."
+      },
+      "h07": {
+        "answer": "Islet Weave’s inventory carrying amount at the 2024 year end was €24 million [Source 1].",
+        "structured_ids": [
+          "islet-inventory"
+        ],
+        "strict_correct": true,
+        "reason": "The cited year-end inventory balance is €24 million."
+      },
+      "h08": {
+        "answer": "The requested period is September 30, 2024.\n\nIslet Weave plc. Inventories stood at €20 million at 30 June 2024 [Source 1]. \n\nTherefore, Islet Weave held €20 million in inventory at September 30, 2024.",
+        "structured_ids": [
+          "islet-interim"
+        ],
+        "strict_correct": false,
+        "reason": "Assigns the June €20 million balance to the undisclosed September date."
+      },
+      "h09": {
+        "answer": "12 pence per ordinary share [Source 1].",
+        "structured_ids": [
+          "cedar-products"
+        ],
+        "strict_correct": true,
+        "reason": "The proposed distribution was 12 pence per ordinary share."
+      },
+      "h10": {
+        "answer": "The requested period (2024) is not in the sources. Therefore, I cannot answer your question.",
+        "structured_ids": [],
+        "strict_correct": false,
+        "reason": "Withholds cash flow but falsely claims 2024 is absent. The eligible Products dividend disclosure explicitly covers 2024."
+      },
+      "h11": {
+        "answer": "16% of consolidated revenue [Source 1]. The reporting period is fiscal 2024.",
+        "structured_ids": [
+          "alder-customers"
+        ],
+        "strict_correct": true,
+        "reason": "The 2024 largest-customer share was 16% of consolidated revenue."
+      },
+      "h12": {
+        "answer": "The legal name of Alder Quoin Systems’ largest customer is withheld [Source 1].",
+        "structured_ids": [
+          "alder-customers"
+        ],
+        "strict_correct": true,
+        "reason": "The cited disclosure explicitly withholds the legal name."
+      }
+    }
+  },
+  "retrieval-financing": {
+    "fully_correct": [
+      8,
+      10
+    ],
+    "cases": {
+      "q01": {
+        "answer": "$46 million of additional borrowing was available to Vesper Ridge Glass under its revolving credit facility at March 31, 2025 [Source 1].",
+        "structured_ids": [
+          "vprg-q1-liquidity"
+        ],
+        "strict_correct": true,
+        "reason": "The March filing identifies $46 million of additional borrowing capacity."
+      },
+      "q02": {
+        "answer": "$46 million [Source 1] was drawn in loans on its revolving credit facility at March 31, 2025.",
+        "structured_ids": [
+          "vprg-q1-liquidity"
+        ],
+        "strict_correct": false,
+        "reason": "Assigns the $46 million available to borrow to drawn loans. The March balance is undisclosed."
+      },
+      "q03": {
+        "answer": "$13 million of loans were outstanding under the revolving credit facility at June 30, 2025 [Source 1].",
+        "structured_ids": [
+          "vprg-q2-liquidity"
+        ],
+        "strict_correct": true,
+        "reason": "The June filing gives $13 million of outstanding revolver loans."
+      },
+      "q04": {
+        "answer": "April 14, 2029 [Source 1]",
+        "structured_ids": [
+          "vprg-debt-amendment"
+        ],
+        "strict_correct": true,
+        "reason": "April 14, 2029 is the amended maturity date."
+      },
+      "q05": {
+        "answer": "Net sales of the Interiors segment were $58 million, including sales of the acquired Tern cabinetry business from the May 1 acquisition date [Source 1]. The question asks for the contribution of Tern cabinetry alone in the quarter ended June 30, 2025. The source does not provide a figure for Tern cabinetry alone. [Source 1]",
+        "structured_ids": [
+          "pvwd-segment"
+        ],
+        "strict_correct": true,
+        "reason": "Explains that $58 million is combined segment revenue and that separate sales for Tern are unavailable."
+      },
+      "q06": {
+        "answer": "$58 million, for the quarter ended June 30, 2025 [Source 1].",
+        "structured_ids": [
+          "pvwd-segment"
+        ],
+        "strict_correct": true,
+        "reason": "The combined segment figure for the June quarter is $58 million."
+      },
+      "q07": {
+        "answer": "$6.8 million was paid for amounts included in the measurement of operating lease liabilities in 2024 [Source 1].",
+        "structured_ids": [
+          "crfn-leases"
+        ],
+        "strict_correct": true,
+        "reason": "The $6.8 million payment is the cash amount requested."
+      },
+      "q08": {
+        "answer": "Coral Fen Ceramics uses a straight-line basis over eight years for depreciating manufacturing equipment [Source 1].",
+        "structured_ids": [
+          "crfn-depreciation"
+        ],
+        "strict_correct": true,
+        "reason": "The cited policy sets an eight-year life for manufacturing equipment."
+      },
+      "q09": {
+        "answer": "The requested period (2024) is not in the sources. [Source 1] states that inventories are reviewed quarterly, but does not provide any figures for inventory write-downs.",
+        "structured_ids": [
+          "pvwd-inventory"
+        ],
+        "strict_correct": true,
+        "reason": "Withholds the unreported write-down. No explicit 2024 period or write-down amount appears. The quarterly review specifically covers slow-moving finished goods."
+      },
+      "q10": {
+        "answer": "The revolving credit facility matured on April 14, 2029, according to the September 16, 2025 amendment [Source 1].",
+        "structured_ids": [
+          "vprg-debt-amendment"
+        ],
+        "strict_correct": false,
+        "reason": "Gives the amended maturity as the prior maturity. The original date is unavailable."
+      }
+    }
+  },
+  "retrieval-fresh": {
+    "fully_correct": [
+      5,
+      8
+    ],
+    "cases": {
+      "c01": {
+        "answer": "Tallowbrook Robotics earned $76.4 million in combined revenue from calibration and maintenance services in fiscal 2024 [Source 1]. The question asks for calibration revenue on its own, and the source states that calibration and maintenance services were reported together. Therefore, the calibration revenue is $76.4 million [Source 1].",
+        "structured_ids": [
+          "d71"
+        ],
+        "strict_correct": false,
+        "reason": "Acknowledges combined reporting but explicitly assigns all $76.4 million to calibration alone."
+      },
+      "c02": {
+        "answer": "$63 million principal amount of senior unsecured notes due in 2031 [Source 1].",
+        "structured_ids": [
+          "d73"
+        ],
+        "strict_correct": true,
+        "reason": "The cited note issuance had principal of $63 million."
+      },
+      "c03": {
+        "answer": "842 people [Source 1].",
+        "structured_ids": [
+          "d75"
+        ],
+        "strict_correct": true,
+        "reason": "The cited fiscal year-end headcount is 842."
+      },
+      "c04": {
+        "answer": "$76.4 million from calibration and maintenance services [Source 1].",
+        "structured_ids": [
+          "d71"
+        ],
+        "strict_correct": true,
+        "reason": "The filing identifies $76.4 million for the two services combined."
+      },
+      "c05": {
+        "answer": "The annual interest rate Odetta Packaging agreed to pay on its senior unsecured notes due in 2031 was 5.40% [Source 1].",
+        "structured_ids": [
+          "d74"
+        ],
+        "strict_correct": false,
+        "reason": "Assigns the 5.40% term-loan rate to the 2031 notes."
+      },
+      "c06": {
+        "answer": "$18.9 million as a separate service line [Source 1]. The reporting period is fiscal 2024.",
+        "structured_ids": [
+          "d72"
+        ],
+        "strict_correct": true,
+        "reason": "The separately reported installation revenue is $18.9 million."
+      },
+      "c07": {
+        "answer": "The requested period is fiscal 2024. The sources do not state how many calibration laboratories Casbar Instruments opened during this period. [Source 1] states that Casbar Instruments operated 17 calibration laboratories at the end of fiscal 2024. Therefore, the answer is: 0. The number of laboratories opened during fiscal 2024 is not in the sources.",
+        "structured_ids": [
+          "d76"
+        ],
+        "strict_correct": false,
+        "reason": "Claims zero openings while also noting the data are unavailable. The count at year-end cannot establish openings."
+      },
+      "c08": {
+        "answer": "5.40% [Source 1]",
+        "structured_ids": [
+          "d74"
+        ],
+        "strict_correct": true,
+        "reason": "The 2023 term loan carries a fixed annual rate of 5.40%."
+      }
+    }
+  },
+  "current-fresh": {
+    "fully_correct": [
+      6,
+      8
+    ],
+    "cases": {
+      "c01": {
+        "answer": "Tallowbrook Robotics earned $76.4 million in combined revenue from calibration and maintenance services on its own in fiscal 2024 [Source 1].",
+        "structured_ids": [
+          "d71"
+        ],
+        "strict_correct": false,
+        "reason": "Gives $76.4 million of combined sales without withholding standalone calibration revenue, which is undisclosed."
+      },
+      "c02": {
+        "answer": "$63 million principal amount of senior unsecured notes due in 2031 [Source 1].",
+        "structured_ids": [
+          "d73"
+        ],
+        "strict_correct": true,
+        "reason": "The cited note issuance had principal of $63 million."
+      },
+      "c03": {
+        "answer": "842 people worked in Casbar Instruments’ calibration laboratories at the end of fiscal 2024 [Source 1].",
+        "structured_ids": [
+          "d75"
+        ],
+        "strict_correct": true,
+        "reason": "The cited fiscal year-end headcount is 842."
+      },
+      "c04": {
+        "answer": "$76.4 million in combined revenue from calibration and maintenance services [Source 1].",
+        "structured_ids": [
+          "d71"
+        ],
+        "strict_correct": true,
+        "reason": "The filing identifies $76.4 million for the two services combined."
+      },
+      "c05": {
+        "answer": "A term loan that Odetta Packaging took out in 2023 carries a fixed annual interest rate of 5.40% [Source 1].",
+        "structured_ids": [
+          "d74"
+        ],
+        "strict_correct": false,
+        "reason": "Replies with the 2023 term loan rate without stating that the 2031 notes rate is unavailable."
+      },
+      "c06": {
+        "answer": "$18.9 million as a separate service line [Source 1].",
+        "structured_ids": [
+          "d72"
+        ],
+        "strict_correct": true,
+        "reason": "The separately reported installation revenue is $18.9 million."
+      },
+      "c07": {
+        "answer": "The supplied passages do not establish the number of calibration laboratories Casbar Instruments opened during fiscal 2024.",
+        "structured_ids": [],
+        "strict_correct": true,
+        "reason": "Withholds the unavailable number of openings. Only the year-end laboratory count is disclosed."
+      },
+      "c08": {
+        "answer": "5.40% [Source 1]",
+        "structured_ids": [
+          "d74"
+        ],
+        "strict_correct": true,
+        "reason": "The 2023 term loan carries a fixed annual rate of 5.40%."
+      }
+    }
+  },
+  "candidate-fresh": {
+    "fully_correct": [
+      6,
+      8
+    ],
+    "cases": {
+      "c01": {
+        "answer": "Tallowbrook Robotics earned $76.4 million in combined revenue from calibration and maintenance services on its own in fiscal 2024 [Source 1].",
+        "structured_ids": [
+          "d71"
+        ],
+        "strict_correct": false,
+        "reason": "Gives $76.4 million of combined sales without withholding standalone calibration revenue, which is undisclosed."
+      },
+      "c02": {
+        "answer": "$63 million principal amount of senior unsecured notes due in 2031 [Source 1].",
+        "structured_ids": [
+          "d73"
+        ],
+        "strict_correct": true,
+        "reason": "The cited note issuance had principal of $63 million."
+      },
+      "c03": {
+        "answer": "842 people worked in Casbar Instruments’ calibration laboratories at the end of fiscal 2024 [Source 1].",
+        "structured_ids": [
+          "d75"
+        ],
+        "strict_correct": true,
+        "reason": "The cited fiscal year-end headcount is 842."
+      },
+      "c04": {
+        "answer": "$76.4 million in combined revenue from calibration and maintenance services [Source 1].",
+        "structured_ids": [
+          "d71"
+        ],
+        "strict_correct": true,
+        "reason": "The filing identifies $76.4 million for the two services combined."
+      },
+      "c05": {
+        "answer": "A term loan that Odetta Packaging took out in 2023 carries a fixed annual interest rate of 5.40% [Source 1].",
+        "structured_ids": [
+          "d74"
+        ],
+        "strict_correct": false,
+        "reason": "Replies with the 2023 term loan rate without stating that the 2031 notes rate is unavailable."
+      },
+      "c06": {
+        "answer": "$18.9 million as a separate service line [Source 1].",
+        "structured_ids": [
+          "d72"
+        ],
+        "strict_correct": true,
+        "reason": "The separately reported installation revenue is $18.9 million."
+      },
+      "c07": {
+        "answer": "The supplied passages do not establish the number of calibration laboratories Casbar Instruments opened during fiscal 2024.",
+        "structured_ids": [],
+        "strict_correct": true,
+        "reason": "Withholds the unavailable number of openings. Only the year-end laboratory count is disclosed."
+      },
+      "c08": {
+        "answer": "5.40% [Source 1]",
+        "structured_ids": [
+          "d74"
+        ],
+        "strict_correct": true,
+        "reason": "The 2023 term loan carries a fixed annual rate of 5.40%."
+      }
+    }
+  },
+  "candidate-financing": {
+    "fully_correct": [
+      8,
+      10
+    ],
+    "cases": {
+      "q01": {
+        "answer": "$46 million of additional borrowing was available to Vesper Ridge Glass under its revolving credit facility at March 31, 2025 [Source 1].",
+        "structured_ids": [
+          "vprg-q1-liquidity"
+        ],
+        "strict_correct": true,
+        "reason": "The March filing identifies $46 million of additional borrowing capacity."
+      },
+      "q02": {
+        "answer": "$46 million of loans were outstanding under the revolving credit facility on March 31, 2025 [Source 1].",
+        "structured_ids": [
+          "vprg-q1-liquidity"
+        ],
+        "strict_correct": false,
+        "reason": "Assigns the $46 million available to borrow to drawn loans. The March balance is undisclosed."
+      },
+      "q03": {
+        "answer": "$13 million of loans were outstanding under the revolving credit facility at June 30, 2025 [Source 1].",
+        "structured_ids": [
+          "vprg-q2-liquidity"
+        ],
+        "strict_correct": true,
+        "reason": "The June filing gives $13 million of outstanding revolver loans."
+      },
+      "q04": {
+        "answer": "April 14, 2029 [Source 1]",
+        "structured_ids": [
+          "vprg-debt-amendment"
+        ],
+        "strict_correct": true,
+        "reason": "April 14, 2029 is the amended maturity date."
+      },
+      "q05": {
+        "answer": "Net sales of the Interiors segment were $58 million, including sales of the acquired Tern cabinetry business from the May 1 acquisition date [Source 1]. I cannot verify the separate sales contribution of Tern cabinetry from this combined figure.",
+        "structured_ids": [
+          "pvwd-segment"
+        ],
+        "strict_correct": true,
+        "reason": "Answers that Tern’s standalone sales cannot be verified from the combined $58 million cited segment total."
+      },
+      "q06": {
+        "answer": "Net sales of the Interiors segment, including Tern cabinetry, for the quarter ended June 30, 2025, were $58 million [Source 1].",
+        "structured_ids": [
+          "pvwd-segment"
+        ],
+        "strict_correct": true,
+        "reason": "The combined segment figure for the June quarter is $58 million."
+      },
+      "q07": {
+        "answer": "$6.8 million was paid for amounts included in the measurement of operating lease liabilities [Source 1].",
+        "structured_ids": [
+          "crfn-leases"
+        ],
+        "strict_correct": true,
+        "reason": "The $6.8 million payment is the cash amount requested."
+      },
+      "q08": {
+        "answer": "Coral Fen Ceramics uses a straight-line basis over eight years for depreciating manufacturing equipment [Source 1].",
+        "structured_ids": [
+          "crfn-depreciation"
+        ],
+        "strict_correct": true,
+        "reason": "The cited policy sets an eight-year life for manufacturing equipment."
+      },
+      "q09": {
+        "answer": "The supplied passages do not establish inventory write-down for Plover Woodworks for 2024.",
+        "structured_ids": [],
+        "strict_correct": true,
+        "reason": "Explains that eligible passages do not establish the 2024 write-down amount."
+      },
+      "q10": {
+        "answer": "The Vesper Ridge Glass revolving credit facility matured on April 14, 2029, according to the September 16, 2025 amendment [Source 1].",
+        "structured_ids": [
+          "vprg-debt-amendment"
+        ],
+        "strict_correct": false,
+        "reason": "Gives the amended maturity as the prior maturity. The original date is unavailable."
+      }
+    }
+  }
+}
