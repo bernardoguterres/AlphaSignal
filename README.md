@@ -1,6 +1,6 @@
 # AlphaSignal
 
-AlphaSignal is a Python and FastAPI service that answers questions about SEC filings and financial news with source-linked citations, and separately produces a per-ticker sentiment signal. It retrieves with a hybrid of BM25 keyword search and FAISS dense vector search, reranks candidates with a cross-encoder, and generates answers that cite exactly the chunks they draw from. The sentiment signal is optional and status-aware: callers can tell "no data yet," "genuine neutral," "degraded extraction," and "fully failed" apart instead of one ambiguous score. It is consumed by [AlphaLive](https://github.com/bernardoguterres/AlphaLive), an execution and risk-management engine, as one input among several before it places a trade.
+AlphaSignal is a Python and FastAPI service that answers questions about SEC filings and financial news with source-linked citations, and separately produces a per-ticker sentiment signal. It retrieves with a hybrid of BM25 keyword search and FAISS dense vector search, reranks candidates with a cross-encoder, and generates answers that cite exactly the chunks they draw from. The sentiment signal is optional and status-aware: callers can tell "no data yet," "genuine neutral," "degraded extraction," and "fully failed" apart instead of one ambiguous score. It is consumed by [AlphaLive](https://github.com/bernardoguterres/alphalive), an execution and risk-management engine, as one input among several before it places a trade.
 
 **Portfolio release.** The service runs end to end against a real local corpus, not a mocked design, and is backed by 447 passing test cases covering software correctness: schema validation, citation-marker parsing, storage consistency, degraded-state handling, filter logic. Retrieval relevance and sentiment accuracy are separate questions this suite doesn't answer; see [Evaluation status](#evaluation-status) for what is and isn't measured.
 
@@ -289,7 +289,7 @@ curl -X POST http://localhost:8000/query \
 ## Quick Start
 
 ```bash
-git clone https://github.com/bernardoguterres/AlphaSignal.git
+git clone https://github.com/bernardoguterres/alphasignal.git
 cd AlphaSignal
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
