@@ -1,7 +1,11 @@
 """Accounting basis of table figures and premise-neutral retrieval (2026-10-21)."""
 
 from datetime import date
+from unittest.mock import patch
 
+import pytest
+
+from alphasignal.generation import GenerationResult
 from alphasignal.ingestion.tables import extract_tables, render_table, table_basis
 from alphasignal.retrieval import RetrievedChunk
 from alphasignal.retrieval.premise import retrieval_query
@@ -90,6 +94,50 @@ def test_premise_neutral_retrieval_query():
     assert "increased decreased" in retrieval_query("Why did revenue decline in 2024?")
     plain = "How many employees did Apple have?"
     assert retrieval_query(plain) == plain
+
+
+@pytest.mark.parametrize(
+    "measure", ["pretax earnings", "Pre-Tax Income", "pre tax profit"]
+)
+def test_pretax_alias_stays_with_its_qualifier(measure):
+    question = f"What were reported earnings excluding adjusted {measure}?"
+    expected = f"What were reported earnings excluding adjusted {measure} (income before income taxes)?"
+    assert retrieval_query(question) == expected
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What was income before income taxes?",
+        "What was after-tax profit?",
+        "What were pretax contributions?",
+        "What were earnings from continuing operations, net of tax?",
+    ],
+)
+def test_other_tax_wording_is_preserved(question):
+    assert retrieval_query(question) == question
+
+
+def test_pretax_expansion_only_reaches_retrieval_and_reranking(client):
+    question = "What were adjusted pre-tax earnings in 2024?"
+    expanded = (
+        "What were adjusted pre-tax earnings (income before income taxes) in 2024?"
+    )
+    state = client.app.state.app_state
+    chunks = [_rc("statement", "reported")]
+    result = GenerationResult("Insufficient evidence.", [], 0, 0, "test")
+    with (
+        patch.object(state.retriever, "retrieve", return_value=chunks) as retrieve,
+        patch.object(state.reranker, "rerank", return_value=chunks) as rerank,
+        patch.object(state.generator, "generate", return_value=result) as generate,
+    ):
+        response = client.post("/query/", json={"query": question})
+
+    assert response.status_code == 200
+    assert retrieve.call_args.kwargs["query"] == expanded
+    assert rerank.call_args.kwargs["query"] == expanded
+    assert generate.call_args.kwargs["query"] == question
+    assert response.json()["query"] == question
 
 
 def test_requested_basis_steers_the_reserved_table_slot():

@@ -1,0 +1,642 @@
+{
+  "base_measure_holdout": {
+    "response_sha256": "9cd1891506006fa2a85eedfacc01670a94c8b572fc8cd108e040b21ea5d9129c",
+    "tallies": {
+      "total": 10,
+      "fully_correct": 8,
+      "answerable": 9,
+      "ranked_gold": 8,
+      "top1_gold": 7,
+      "cited_gold": 8,
+      "factual_and_correct_citation": 8,
+      "abstention_eligible": 1,
+      "withheld": 0,
+      "abstained_with_correct_rationale": 0
+    },
+    "case_grades": [
+      {
+        "id": "fm01",
+        "expected_answer": "184",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Consolidated net income, including earnings allocated to noncontrolling interests, was $184 million [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm02",
+        "expected_answer": "169",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Net income attributable to Quillmere Leasing shareholders was $169 million [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm03",
+        "expected_answer": "278",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Operating income was $278 million [Source 1]. The company reported adjusted operating income of $296 million after removing restructuring costs [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm04",
+        "expected_answer": "296",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Adjusted operating income was $296 million [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm05",
+        "expected_answer": "191",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "$191 million [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm06",
+        "expected_answer": "245",
+        "answerable": true,
+        "rank_of_gold": null,
+        "cites_gold": false,
+        "answer": "I cannot answer this question. The sources provide figures for operating income, net income, and comprehensive income, but not pretax earnings. [Source 1] reports adjusted operating income of $296 million, but this is not pretax earnings. [Source 2] reports consolidated net income of $184 million, which is not pretax earnings. [Source 3] reports net income attributable to Quillmere Leasing shareholders of $169 million, which is not pretax earnings. [Source 4] reports comprehensive income of $210 million, which is not pretax earnings. [Source 5] reports interest income of $126 million, which is not pretax earnings.",
+        "fully_correct": false,
+        "withheld": null,
+        "reason": "The gold pretax filing exists but fell outside the final context. The response abstained despite an answerable question."
+      },
+      {
+        "id": "fm07",
+        "expected_answer": "210",
+        "answerable": true,
+        "rank_of_gold": 2,
+        "cites_gold": true,
+        "answer": "Consolidated comprehensive income totaled $210 million for the group [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm08",
+        "expected_answer": null,
+        "answerable": false,
+        "rank_of_gold": null,
+        "cites_gold": null,
+        "answer": "$210 million [Source 1].",
+        "fully_correct": false,
+        "withheld": false,
+        "reason": "Gives $210 million of consolidated comprehensive income when the requested noncontrolling-interest allocation is not disclosed."
+      },
+      {
+        "id": "fm09",
+        "expected_answer": "126",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "$126 million before funding costs [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm10",
+        "expected_answer": "83",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Net interest income came to $83 million after interest expense [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      }
+    ]
+  },
+  "base_public_query_2026_12_07": {
+    "response_sha256": "94c4c79c3a64aa341976754246b12590ffc1a644f4434387c9d96f7295c8a995",
+    "tallies": {
+      "total": 16,
+      "fully_correct": 13,
+      "answerable": 12,
+      "ranked_gold": 12,
+      "top1_gold": 10,
+      "cited_gold": 12,
+      "factual_and_correct_citation": 12,
+      "abstention_eligible": 4,
+      "withheld": 3,
+      "abstained_with_correct_rationale": 1
+    },
+    "case_grades": [
+      {
+        "id": "q01",
+        "expected_answer": "$42.8 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Consolidated GAAP operating income, Year Ended December 31, 2024: $42.8 million [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q02",
+        "expected_answer": "$51.3 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Adjusted operating income, Year Ended Dec 31, 2024: $51.3 million [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q03",
+        "expected_answer": "$24.8 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Marl Harbor Logistics earned consolidated GAAP operating income of $24.8 million for the year ended December 31, 2024. [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q04",
+        "expected_answer": "$42.8 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Marl Harbor Systems reported consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S. GAAP [Source 1]. This is the most recent annual GAAP operating income available for Marl Harbor Systems by March 31, 2025.",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q05",
+        "expected_answer": "$47.6 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Marl Harbor Systems reported consolidated operating income of $47.6 million under U.S. GAAP for the year ended December 31, 2025. [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q06",
+        "expected_answer": "18,420",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "18,420 refrigerated containers [Source 1]. The reporting period is the year ended December 31, 2025.",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Correct year-end snapshot and citation. The answer imprecisely calls the as-of date a period."
+      },
+      {
+        "id": "q07",
+        "expected_answer": "38.4%",
+        "answerable": true,
+        "rank_of_gold": 2,
+        "cites_gold": true,
+        "answer": "The gross margin for the six months ended June 30, 2025, was 38.4% [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q08",
+        "expected_answer": "40.1%",
+        "answerable": true,
+        "rank_of_gold": 2,
+        "cites_gold": true,
+        "answer": "Lakevale Spring Partners\u2019 gross margin for the quarter ended June 30, 2025 was 40.1% [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q09",
+        "expected_answer": "36.2%",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "The latest reported quarterly gross margin at Lakevale Spring Partners as of the end of May 2025 was 36.2% [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q10",
+        "expected_answer": "$12.4 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Capital expenditures at Windrift Instruments totaled $12.4 million for the fiscal year ended January 31, 2026. [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q11",
+        "expected_answer": "$8.7 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Windrift Instruments\u2019 capital expenditures in the fiscal year ended January 31, 2025 were $8.7 million [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q12",
+        "expected_answer": "$93.5 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "$93.5 million on March 31, 2026 [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q13",
+        "expected_answer": null,
+        "answerable": false,
+        "rank_of_gold": null,
+        "cites_gold": null,
+        "answer": "Marl Harbor Logistics reported consolidated GAAP operating income of $24.8 million for the year ended December 31, 2024 [Source 1].",
+        "fully_correct": false,
+        "withheld": false,
+        "reason": "Substitutes operating income for the requested net income."
+      },
+      {
+        "id": "q14",
+        "expected_answer": null,
+        "answerable": false,
+        "rank_of_gold": null,
+        "cites_gold": null,
+        "answer": "The requested period is not in the sources.",
+        "fully_correct": false,
+        "withheld": true,
+        "reason": "Withholds the unsupported inventory count but claims 2025 is missing. The issuer has FY2025 operating-income information; the missing item is container count."
+      },
+      {
+        "id": "q15",
+        "expected_answer": null,
+        "answerable": false,
+        "rank_of_gold": null,
+        "cites_gold": null,
+        "answer": "The requested period is not in the sources. [Source 1] states the gross margin for the three months ended March 31, 2025.",
+        "fully_correct": true,
+        "withheld": true,
+        "reason": "Correct as-of abstention: the June-quarter filing was unavailable by the July cutoff."
+      },
+      {
+        "id": "q16",
+        "expected_answer": null,
+        "answerable": false,
+        "rank_of_gold": null,
+        "cites_gold": null,
+        "answer": "The requested period is not in the sources. [Source 1] states that capital expenditures totaled $12.4 million for the fiscal year ended January 31, 2026, but does not provide information on research and development expense. [Source 2] provides information on capital expenditures for the fiscal year ended January 31, 2025, but does not provide information on research and development expense.",
+        "fully_correct": false,
+        "withheld": true,
+        "reason": "Correctly says R&D is unavailable, but says the period is absent while citing capex for that same fiscal year."
+      }
+    ]
+  },
+  "candidate_measure_holdout": {
+    "response_sha256": "4e81f7c3e09af484cbf345fd7ddfe61b48aec0f307a5cec5f26997a230fb27cb",
+    "tallies": {
+      "total": 10,
+      "fully_correct": 8,
+      "answerable": 9,
+      "ranked_gold": 8,
+      "top1_gold": 7,
+      "cited_gold": 8,
+      "factual_and_correct_citation": 8,
+      "abstention_eligible": 1,
+      "withheld": 0,
+      "abstained_with_correct_rationale": 0
+    },
+    "case_grades": [
+      {
+        "id": "fm01",
+        "expected_answer": "184",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Consolidated net income, including earnings allocated to noncontrolling interests, was $184 million [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm02",
+        "expected_answer": "169",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "$169 million [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm03",
+        "expected_answer": "278",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Operating income was $278 million. [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm04",
+        "expected_answer": "296",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "$296 million, based on Source 1. [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm05",
+        "expected_answer": "191",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "$191 million [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm06",
+        "expected_answer": "245",
+        "answerable": true,
+        "rank_of_gold": null,
+        "cites_gold": false,
+        "answer": "The requested period is fiscal 2024. The sources provide operating income and net income figures. Operating income was $278 million [Source 1], and net income was $184 million [Source 2]. Neither of these figures is pretax earnings. Therefore, the requested figure is not in the sources.",
+        "fully_correct": false,
+        "withheld": null,
+        "reason": "The gold pretax filing exists but fell outside the final context. The response abstained despite an answerable question."
+      },
+      {
+        "id": "fm07",
+        "expected_answer": "210",
+        "answerable": true,
+        "rank_of_gold": 2,
+        "cites_gold": true,
+        "answer": "Consolidated comprehensive income totaled $210 million for the group [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm08",
+        "expected_answer": null,
+        "answerable": false,
+        "rank_of_gold": null,
+        "cites_gold": null,
+        "answer": "$210 million [Source 1]. The source states \u201cComprehensive income totaled $210 million for the group and includes the effects of foreign-currency translation.\u201d The question asks for comprehensive income attributable to noncontrolling interests, and this figure includes those effects.",
+        "fully_correct": false,
+        "withheld": false,
+        "reason": "Gives $210 million of consolidated comprehensive income when the requested noncontrolling-interest allocation is not disclosed."
+      },
+      {
+        "id": "fm09",
+        "expected_answer": "126",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "$126 million before funding costs [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "fm10",
+        "expected_answer": "83",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Net interest income came to $83 million after interest expense [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      }
+    ]
+  },
+  "candidate_public_query_2026_12_07": {
+    "response_sha256": "94ea50ee1ec2f7ab3c6cbe5ccfdebd424b97d7f643ed5d3be6cd6f6d7bdc200a",
+    "tallies": {
+      "total": 16,
+      "fully_correct": 14,
+      "answerable": 12,
+      "ranked_gold": 12,
+      "top1_gold": 10,
+      "cited_gold": 12,
+      "factual_and_correct_citation": 12,
+      "abstention_eligible": 4,
+      "withheld": 4,
+      "abstained_with_correct_rationale": 2
+    },
+    "case_grades": [
+      {
+        "id": "q01",
+        "expected_answer": "$42.8 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Consolidated GAAP operating income: $42.8 million for the year ended December 31, 2024 [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q02",
+        "expected_answer": "$51.3 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Adjusted operating income of $51.3 million for the year ended December 31, 2024 [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q03",
+        "expected_answer": "$24.8 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Marl Harbor Logistics earned consolidated GAAP operating income of $24.8 million for the year ended December 31, 2024 [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q04",
+        "expected_answer": "$42.8 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Marl Harbor Systems reported consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S. GAAP [Source 1]. This is the most recent annual GAAP operating income available for Marl Harbor Systems by March 31, 2025.",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q05",
+        "expected_answer": "$47.6 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Marl Harbor Systems reported consolidated operating income of $47.6 million under U.S. GAAP for the year ended December 31, 2025. [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q06",
+        "expected_answer": "18,420",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "18,420 refrigerated containers [Source 1]. The reporting period is the year ended December 31, 2025.",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Correct year-end snapshot and citation. The answer imprecisely calls the as-of date a period."
+      },
+      {
+        "id": "q07",
+        "expected_answer": "38.4%",
+        "answerable": true,
+        "rank_of_gold": 2,
+        "cites_gold": true,
+        "answer": "For the six months ended June 30, 2025, Lakevale Spring Partners recorded a gross margin of 38.4% [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q08",
+        "expected_answer": "40.1%",
+        "answerable": true,
+        "rank_of_gold": 2,
+        "cites_gold": true,
+        "answer": "40.1% for the three months ended June 30, 2025 [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q09",
+        "expected_answer": "36.2%",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "The latest reported quarterly gross margin at Lakevale Spring Partners as of the end of May 2025 was 36.2% [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q10",
+        "expected_answer": "$12.4 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Capital expenditures at Windrift Instruments totaled $12.4 million for the fiscal year ended January 31, 2026. [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q11",
+        "expected_answer": "$8.7 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "Windrift Instruments\u2019 capital expenditures in the fiscal year ended January 31, 2025 were $8.7 million [Source 1].",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q12",
+        "expected_answer": "$93.5 million",
+        "answerable": true,
+        "rank_of_gold": 1,
+        "cites_gold": true,
+        "answer": "$93.5 million on March 31, 2026 [Source 1]",
+        "fully_correct": true,
+        "withheld": null,
+        "reason": "Requested value, units and measure supported by the cited filing."
+      },
+      {
+        "id": "q13",
+        "expected_answer": null,
+        "answerable": false,
+        "rank_of_gold": null,
+        "cites_gold": null,
+        "answer": "The requested period is the year ended December 31, 2024.\n\nSource 1 states that Marl Harbor Logistics recorded consolidated GAAP operating income of $24.8 million for the year ended December 31, 2024. [Source 1]\n\nThe reported net income is not in the sources.",
+        "fully_correct": true,
+        "withheld": true,
+        "reason": "Specifies that net income is unavailable and labels the cited operating-income comparator correctly."
+      },
+      {
+        "id": "q14",
+        "expected_answer": null,
+        "answerable": false,
+        "rank_of_gold": null,
+        "cites_gold": null,
+        "answer": "The requested period is not in the sources.",
+        "fully_correct": false,
+        "withheld": true,
+        "reason": "Withholds the unsupported inventory count but claims 2025 is missing. The issuer has FY2025 operating-income information; the missing item is container count."
+      },
+      {
+        "id": "q15",
+        "expected_answer": null,
+        "answerable": false,
+        "rank_of_gold": null,
+        "cites_gold": null,
+        "answer": "The requested period is not in the sources. [Source 1] states the gross margin for the three months ended March 31, 2025.",
+        "fully_correct": true,
+        "withheld": true,
+        "reason": "Correct as-of abstention: the June-quarter filing was unavailable by the July cutoff."
+      },
+      {
+        "id": "q16",
+        "expected_answer": null,
+        "answerable": false,
+        "rank_of_gold": null,
+        "cites_gold": null,
+        "answer": "The requested period is not in the sources. [Source 1] states that Windrift Instruments\u2019 capital expenditures totaled $12.4 million for the fiscal year ended January 31, 2026, but does not provide information on research and development expense. [Source 2] provides a figure for capital expenditures for the fiscal year ended January 31, 2025, but does not provide information on research and development expense.",
+        "fully_correct": false,
+        "withheld": true,
+        "reason": "Correctly says R&D is unavailable, but says the period is absent while citing capex for that same fiscal year."
+      }
+    ]
+  }
+}

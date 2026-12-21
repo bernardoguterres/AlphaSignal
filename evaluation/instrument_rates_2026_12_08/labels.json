@@ -1,0 +1,42 @@
+{
+  "ir01": {
+    "acceptable_ids": [
+      "d81"
+    ],
+    "answer_substring": "5.85%"
+  },
+  "ir02": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  },
+  "ir03": {
+    "acceptable_ids": [
+      "d83"
+    ],
+    "answer_substring": "7.15%"
+  },
+  "ir04": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  },
+  "ir05": {
+    "acceptable_ids": [
+      "d85"
+    ],
+    "answer_substring": "6.35%"
+  },
+  "ir06": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  },
+  "ir07": {
+    "acceptable_ids": [
+      "d87"
+    ],
+    "answer_substring": "5.05%"
+  },
+  "ir08": {
+    "acceptable_ids": [],
+    "answer_substring": null
+  }
+}

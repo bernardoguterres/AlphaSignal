@@ -1,0 +1,1405 @@
+{
+  "q01": {
+    "status": 200,
+    "response": {
+      "query": "What was Marl Harbor Systems\u2019 consolidated GAAP operating income for 2024?",
+      "answer": "Marl Harbor Systems reported consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S. GAAP [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f101",
+          "ticker": "MHRB",
+          "source": "Blinded evaluation passage",
+          "date": "2025-03-07",
+          "excerpt": "Marl Harbor Systems reported consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S. GAAP.",
+          "relevance_score": 9.724756240844727,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f101",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 2006,
+      "retrieval_scores": [
+        9.724756240844727,
+        9.274072647094727,
+        9.169736862182617,
+        9.163564682006836,
+        3.653608798980713
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 11,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 11,
+        "sparse_hits": 10,
+        "overlap": 10,
+        "results_from_dense": 11,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "Marl Harbor Systems reported consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S.",
+          "sources": [],
+          "verdict": "uncited_claim",
+          "missing_numbers": [
+            "2024",
+            "31",
+            "42.8"
+          ],
+          "word_overlap": null
+        },
+        {
+          "sentence": "GAAP [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f101",
+        "f103",
+        "f102",
+        "f104",
+        "f111"
+      ],
+      "trace": {
+        "dense": [
+          "f102",
+          "f101",
+          "f104",
+          "f103",
+          "f111",
+          "f105",
+          "f110",
+          "f109",
+          "f108",
+          "f107",
+          "f106"
+        ],
+        "sparse": [
+          "f101",
+          "f102",
+          "f104",
+          "f103",
+          "f111",
+          "f105",
+          "f110",
+          "f106",
+          "f107",
+          "f108"
+        ],
+        "candidates": [
+          "f101",
+          "f102",
+          "f104",
+          "f103",
+          "f111",
+          "f105",
+          "f110",
+          "f109",
+          "f107",
+          "f108",
+          "f106"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f101",
+          "f103",
+          "f102",
+          "f104",
+          "f111",
+          "f105",
+          "f110",
+          "f106",
+          "f107",
+          "f108",
+          "f109"
+        ]
+      }
+    }
+  },
+  "q02": {
+    "status": 200,
+    "response": {
+      "query": "On an adjusted basis, how much operating income did Marl Harbor Systems report for 2024?",
+      "answer": "For the year ended December 31, 2024, Marl Harbor Systems disclosed adjusted operating income of $51.3 million on a consolidated, non-GAAP basis [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f102",
+          "ticker": "MHRB",
+          "source": "Blinded evaluation passage",
+          "date": "2025-03-07",
+          "excerpt": "For the year ended December 31, 2024, Marl Harbor Systems disclosed adjusted operating income of $51.3 million on a consolidated, non-GAAP basis.",
+          "relevance_score": 9.809650421142578,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f102",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 248,
+      "retrieval_scores": [
+        9.809650421142578,
+        8.352262496948242,
+        7.9651198387146,
+        4.5579118728637695
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 4,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 4,
+        "sparse_hits": 4,
+        "overlap": 4,
+        "results_from_dense": 4,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "For the year ended December 31, 2024, Marl Harbor Systems disclosed adjusted operating income of $51.3 million on a consolidated, non-GAAP basis [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f102",
+        "f101",
+        "f103",
+        "f111"
+      ],
+      "trace": {
+        "dense": [
+          "f102",
+          "f101",
+          "f103",
+          "f111"
+        ],
+        "sparse": [
+          "f102",
+          "f101",
+          "f103",
+          "f111"
+        ],
+        "candidates": [
+          "f102",
+          "f101",
+          "f103",
+          "f111"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f102",
+          "f101",
+          "f103",
+          "f111"
+        ]
+      }
+    }
+  },
+  "q03": {
+    "status": 200,
+    "response": {
+      "query": "What consolidated GAAP operating income did Marl Harbor Logistics earn in 2024?",
+      "answer": "Marl Harbor Logistics recorded consolidated GAAP operating income of $24.8 million for the year ended December 31, 2024 [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f104",
+          "ticker": "MHLG",
+          "source": "Blinded evaluation passage",
+          "date": "2025-03-07",
+          "excerpt": "Marl Harbor Logistics recorded consolidated GAAP operating income of $24.8 million for the year ended December 31, 2024.",
+          "relevance_score": 10.014909744262695,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f104",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 20,
+      "retrieval_scores": [
+        10.014909744262695,
+        9.349586486816406,
+        9.05940055847168,
+        8.682201385498047,
+        2.094420909881592
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 11,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 11,
+        "sparse_hits": 7,
+        "overlap": 7,
+        "results_from_dense": 11,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "Marl Harbor Logistics recorded consolidated GAAP operating income of $24.8 million for the year ended December 31, 2024 [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f104",
+        "f101",
+        "f103",
+        "f102",
+        "f111"
+      ],
+      "trace": {
+        "dense": [
+          "f104",
+          "f101",
+          "f102",
+          "f103",
+          "f105",
+          "f111",
+          "f109",
+          "f110",
+          "f108",
+          "f107",
+          "f106"
+        ],
+        "sparse": [
+          "f104",
+          "f105",
+          "f101",
+          "f102",
+          "f103",
+          "f109",
+          "f111"
+        ],
+        "candidates": [
+          "f104",
+          "f101",
+          "f102",
+          "f103",
+          "f105",
+          "f109",
+          "f111",
+          "f110",
+          "f108",
+          "f107",
+          "f106"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f104",
+          "f101",
+          "f103",
+          "f102",
+          "f111",
+          "f105",
+          "f110",
+          "f106",
+          "f109",
+          "f107",
+          "f108"
+        ]
+      }
+    }
+  },
+  "q04": {
+    "status": 200,
+    "response": {
+      "query": "What was the most recent annual GAAP operating income available for Marl Harbor Systems by March 31, 2025?",
+      "answer": "Marl Harbor Systems reported consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S. GAAP [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f101",
+          "ticker": "MHRB",
+          "source": "Blinded evaluation passage",
+          "date": "2025-03-07",
+          "excerpt": "Marl Harbor Systems reported consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S. GAAP.",
+          "relevance_score": 7.722903728485107,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f101",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 261,
+      "retrieval_scores": [
+        7.722903728485107,
+        7.1972336769104
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 2,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 2,
+        "sparse_hits": 2,
+        "overlap": 2,
+        "results_from_dense": 2,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "Marl Harbor Systems reported consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S.",
+          "sources": [],
+          "verdict": "uncited_claim",
+          "missing_numbers": [
+            "2024",
+            "31",
+            "42.8"
+          ],
+          "word_overlap": null
+        },
+        {
+          "sentence": "GAAP [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f101",
+        "f102"
+      ],
+      "trace": {
+        "dense": [
+          "f102",
+          "f101"
+        ],
+        "sparse": [
+          "f101",
+          "f102"
+        ],
+        "candidates": [
+          "f102",
+          "f101"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f101",
+          "f102"
+        ]
+      }
+    }
+  },
+  "q05": {
+    "status": 200,
+    "response": {
+      "query": "How much GAAP operating income did Marl Harbor Systems report for the year ended December 31, 2025?",
+      "answer": "Marl Harbor Systems reported consolidated operating income of $47.6 million under U.S. GAAP for the year ended December 31, 2025 [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f103",
+          "ticker": "MHRB",
+          "source": "Blinded evaluation passage",
+          "date": "2026-03-09",
+          "excerpt": "Marl Harbor Systems reported consolidated operating income of $47.6 million under U.S. GAAP for the year ended December 31, 2025.",
+          "relevance_score": 10.036800384521484,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f103",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 121,
+      "retrieval_scores": [
+        10.036800384521484,
+        4.962588310241699
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 2,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 2,
+        "sparse_hits": 2,
+        "overlap": 2,
+        "results_from_dense": 2,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "Marl Harbor Systems reported consolidated operating income of $47.6 million under U.S.",
+          "sources": [],
+          "verdict": "uncited_claim",
+          "missing_numbers": [
+            "47.6"
+          ],
+          "word_overlap": null
+        },
+        {
+          "sentence": "GAAP for the year ended December 31, 2025 [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f103",
+        "f111"
+      ],
+      "trace": {
+        "dense": [
+          "f103",
+          "f111"
+        ],
+        "sparse": [
+          "f103",
+          "f111"
+        ],
+        "candidates": [
+          "f103",
+          "f111"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f103",
+          "f111"
+        ]
+      }
+    }
+  },
+  "q06": {
+    "status": 200,
+    "response": {
+      "query": "How many refrigerated containers did Marl Harbor Logistics have in service at the end of 2025?",
+      "answer": "At December 31, 2025, Marl Harbor Logistics had 18,420 refrigerated containers in service across its fleet [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f105",
+          "ticker": "MHLG",
+          "source": "Blinded evaluation passage",
+          "date": "2026-02-27",
+          "excerpt": "At December 31, 2025, Marl Harbor Logistics had 18,420 refrigerated containers in service across its fleet.",
+          "relevance_score": 9.45106029510498,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f105",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 106,
+      "retrieval_scores": [
+        9.45106029510498,
+        1.6749153137207031,
+        0.5840075016021729,
+        0.36017534136772156,
+        0.23371100425720215
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 11,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 11,
+        "sparse_hits": 11,
+        "overlap": 11,
+        "results_from_dense": 11,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "At December 31, 2025, Marl Harbor Logistics had 18,420 refrigerated containers in service across its fleet [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f105",
+        "f104",
+        "f102",
+        "f101",
+        "f103"
+      ],
+      "trace": {
+        "dense": [
+          "f105",
+          "f104",
+          "f103",
+          "f101",
+          "f102",
+          "f109",
+          "f108",
+          "f107",
+          "f106",
+          "f111",
+          "f110"
+        ],
+        "sparse": [
+          "f105",
+          "f104",
+          "f109",
+          "f111",
+          "f103",
+          "f110",
+          "f101",
+          "f102",
+          "f106",
+          "f107",
+          "f108"
+        ],
+        "candidates": [
+          "f105",
+          "f104",
+          "f103",
+          "f101",
+          "f109",
+          "f102",
+          "f111",
+          "f107",
+          "f108",
+          "f106",
+          "f110"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f105",
+          "f104",
+          "f102",
+          "f101",
+          "f103",
+          "f111",
+          "f109",
+          "f106",
+          "f107",
+          "f108",
+          "f110"
+        ]
+      }
+    }
+  },
+  "q07": {
+    "status": 200,
+    "response": {
+      "query": "What was Lakevale Spring Partners\u2019 gross margin for the first half of 2025?",
+      "answer": "Lakevale Spring Partners reported a gross margin of 36.2% for the three months ended March 31, 2025 [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f106",
+          "ticker": "LVSP",
+          "source": "Blinded evaluation passage",
+          "date": "2025-05-08",
+          "excerpt": "Lakevale Spring Partners reported a gross margin of 36.2% for the three months ended March 31, 2025.",
+          "relevance_score": 7.857905387878418,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f106",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 125,
+      "retrieval_scores": [
+        7.857905387878418,
+        7.805213928222656,
+        7.753725528717041
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 3,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 3,
+        "sparse_hits": 3,
+        "overlap": 3,
+        "results_from_dense": 3,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "Lakevale Spring Partners reported a gross margin of 36.2% for the three months ended March 31, 2025 [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f106",
+        "f107",
+        "f108"
+      ],
+      "trace": {
+        "dense": [
+          "f108",
+          "f107",
+          "f106"
+        ],
+        "sparse": [
+          "f106",
+          "f107",
+          "f108"
+        ],
+        "candidates": [
+          "f108",
+          "f107",
+          "f106"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f106",
+          "f107",
+          "f108"
+        ]
+      }
+    }
+  },
+  "q08": {
+    "status": 200,
+    "response": {
+      "query": "What was Lakevale Spring Partners\u2019 gross margin for the quarter ended June 30, 2025?",
+      "answer": "For the six months ended June 30, 2025, Lakevale Spring Partners recorded a gross margin of 38.4% [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f107",
+          "ticker": "LVSP",
+          "source": "Blinded evaluation passage",
+          "date": "2025-08-11",
+          "excerpt": "For the six months ended June 30, 2025, Lakevale Spring Partners recorded a gross margin of 38.4%.",
+          "relevance_score": 9.259058952331543,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f107",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 68,
+      "retrieval_scores": [
+        9.259058952331543,
+        9.177680969238281,
+        8.218952178955078
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 3,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 3,
+        "sparse_hits": 3,
+        "overlap": 3,
+        "results_from_dense": 3,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "For the six months ended June 30, 2025, Lakevale Spring Partners recorded a gross margin of 38.4% [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f107",
+        "f108",
+        "f106"
+      ],
+      "trace": {
+        "dense": [
+          "f108",
+          "f107",
+          "f106"
+        ],
+        "sparse": [
+          "f107",
+          "f108",
+          "f106"
+        ],
+        "candidates": [
+          "f108",
+          "f107",
+          "f106"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f107",
+          "f108",
+          "f106"
+        ]
+      }
+    }
+  },
+  "q09": {
+    "status": 200,
+    "response": {
+      "query": "As of the end of May 2025, what was the latest reported quarterly gross margin at Lakevale Spring Partners?",
+      "answer": "Lakevale Spring Partners reported a gross margin of 36.2% for the three months ended March 31, 2025 [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f106",
+          "ticker": "LVSP",
+          "source": "Blinded evaluation passage",
+          "date": "2025-05-08",
+          "excerpt": "Lakevale Spring Partners reported a gross margin of 36.2% for the three months ended March 31, 2025.",
+          "relevance_score": 7.730042457580566,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f106",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 497,
+      "retrieval_scores": [
+        7.730042457580566
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 1,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 1,
+        "sparse_hits": 1,
+        "overlap": 1,
+        "results_from_dense": 1,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "Lakevale Spring Partners reported a gross margin of 36.2% for the three months ended March 31, 2025 [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f106"
+      ],
+      "trace": {
+        "dense": [
+          "f106"
+        ],
+        "sparse": [
+          "f106"
+        ],
+        "candidates": [
+          "f106"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f106"
+        ]
+      }
+    }
+  },
+  "q10": {
+    "status": 200,
+    "response": {
+      "query": "How much did Windrift Instruments invest in capital expenditures for the fiscal year ended January 31, 2026?",
+      "answer": "Capital expenditures at Windrift Instruments totaled $12.4 million for the fiscal year ended January 31, 2026 [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f110",
+          "ticker": "WDRI",
+          "source": "Blinded evaluation passage",
+          "date": "2026-04-06",
+          "excerpt": "Capital expenditures at Windrift Instruments totaled $12.4 million for the fiscal year ended January 31, 2026.",
+          "relevance_score": 10.288087844848633,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f110",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 104,
+      "retrieval_scores": [
+        10.288087844848633,
+        10.007217407226562,
+        -4.0205535888671875,
+        -4.415295600891113,
+        -4.987841606140137
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 11,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 11,
+        "sparse_hits": 11,
+        "overlap": 11,
+        "results_from_dense": 11,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "Capital expenditures at Windrift Instruments totaled $12.4 million for the fiscal year ended January 31, 2026 [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f110",
+        "f109",
+        "f103",
+        "f101",
+        "f102"
+      ],
+      "trace": {
+        "dense": [
+          "f110",
+          "f109",
+          "f104",
+          "f103",
+          "f101",
+          "f102",
+          "f106",
+          "f108",
+          "f107",
+          "f105",
+          "f111"
+        ],
+        "sparse": [
+          "f110",
+          "f109",
+          "f105",
+          "f111",
+          "f104",
+          "f101",
+          "f103",
+          "f102",
+          "f106",
+          "f107",
+          "f108"
+        ],
+        "candidates": [
+          "f110",
+          "f109",
+          "f104",
+          "f101",
+          "f103",
+          "f102",
+          "f106",
+          "f107",
+          "f108",
+          "f105",
+          "f111"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f110",
+          "f109",
+          "f103",
+          "f101",
+          "f102",
+          "f104",
+          "f111",
+          "f106",
+          "f107",
+          "f108",
+          "f105"
+        ]
+      }
+    }
+  },
+  "q11": {
+    "status": 200,
+    "response": {
+      "query": "What were Windrift Instruments\u2019 capital expenditures in the fiscal year ended January 31, 2025?",
+      "answer": "Windrift Instruments spent $8.7 million on capital expenditures in the fiscal year ended January 31, 2025 [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f109",
+          "ticker": "WDRI",
+          "source": "Blinded evaluation passage",
+          "date": "2025-04-02",
+          "excerpt": "Windrift Instruments spent $8.7 million on capital expenditures in the fiscal year ended January 31, 2025.",
+          "relevance_score": 9.730607986450195,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f109",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 60,
+      "retrieval_scores": [
+        9.730607986450195
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 1,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 1,
+        "sparse_hits": 1,
+        "overlap": 1,
+        "results_from_dense": 1,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "Windrift Instruments spent $8.7 million on capital expenditures in the fiscal year ended January 31, 2025 [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f109"
+      ],
+      "trace": {
+        "dense": [
+          "f109"
+        ],
+        "sparse": [
+          "f109"
+        ],
+        "candidates": [
+          "f109"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f109"
+        ]
+      }
+    }
+  },
+  "q12": {
+    "status": 200,
+    "response": {
+      "query": "What was the value of the marine electronics order backlog at Marl Harbor Systems on March 31, 2026?",
+      "answer": "Marl Harbor Systems disclosed that its marine electronics order backlog stood at $93.5 million on March 31, 2026 [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f111",
+          "ticker": "MHRB",
+          "source": "Blinded evaluation passage",
+          "date": "2026-05-12",
+          "excerpt": "Marl Harbor Systems disclosed that its marine electronics order backlog stood at $93.5 million on March 31, 2026.",
+          "relevance_score": 10.5865478515625,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f111",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 73,
+      "retrieval_scores": [
+        10.5865478515625,
+        3.3309574127197266,
+        3.2613234519958496,
+        3.0061521530151367
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 4,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 4,
+        "sparse_hits": 4,
+        "overlap": 4,
+        "results_from_dense": 4,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "Marl Harbor Systems disclosed that its marine electronics order backlog stood at $93.5 million on March 31, 2026 [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f111",
+        "f103",
+        "f102",
+        "f101"
+      ],
+      "trace": {
+        "dense": [
+          "f111",
+          "f102",
+          "f103",
+          "f101"
+        ],
+        "sparse": [
+          "f111",
+          "f102",
+          "f101",
+          "f103"
+        ],
+        "candidates": [
+          "f111",
+          "f102",
+          "f101",
+          "f103"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f111",
+          "f103",
+          "f102",
+          "f101"
+        ]
+      }
+    }
+  },
+  "q13": {
+    "status": 200,
+    "response": {
+      "query": "What net income did Marl Harbor Logistics report for the year ended December 31, 2024?",
+      "answer": "Marl Harbor Logistics recorded consolidated GAAP operating income of $24.8 million for the year ended December 31, 2024 [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f104",
+          "ticker": "MHLG",
+          "source": "Blinded evaluation passage",
+          "date": "2025-03-07",
+          "excerpt": "Marl Harbor Logistics recorded consolidated GAAP operating income of $24.8 million for the year ended December 31, 2024.",
+          "relevance_score": 9.545272827148438,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f104",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 161,
+      "retrieval_scores": [
+        9.545272827148438,
+        3.469315528869629
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 2,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 2,
+        "sparse_hits": 2,
+        "overlap": 2,
+        "results_from_dense": 2,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "Marl Harbor Logistics recorded consolidated GAAP operating income of $24.8 million for the year ended December 31, 2024 [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f104",
+        "f105"
+      ],
+      "trace": {
+        "dense": [
+          "f104",
+          "f105"
+        ],
+        "sparse": [
+          "f104",
+          "f105"
+        ],
+        "candidates": [
+          "f104",
+          "f105"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f104",
+          "f105"
+        ]
+      }
+    }
+  },
+  "q14": {
+    "status": 200,
+    "response": {
+      "query": "How many refrigerated containers did Marl Harbor Systems have in service at year-end 2025?",
+      "answer": "Marl Harbor Systems reported consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S. GAAP [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f101",
+          "ticker": "MHRB",
+          "source": "Blinded evaluation passage",
+          "date": "2025-03-07",
+          "excerpt": "Marl Harbor Systems reported consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S. GAAP.",
+          "relevance_score": 1.8791961669921875,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f101",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 31,
+      "retrieval_scores": [
+        1.8791961669921875,
+        1.8227500915527344,
+        1.6851656436920166,
+        1.2658319473266602
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 4,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 4,
+        "sparse_hits": 4,
+        "overlap": 4,
+        "results_from_dense": 4,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "Marl Harbor Systems reported consolidated operating income of $42.8 million for the year ended December 31, 2024, under U.S.",
+          "sources": [],
+          "verdict": "uncited_claim",
+          "missing_numbers": [
+            "2024",
+            "31",
+            "42.8"
+          ],
+          "word_overlap": null
+        },
+        {
+          "sentence": "GAAP [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f101",
+        "f102",
+        "f103",
+        "f111"
+      ],
+      "trace": {
+        "dense": [
+          "f111",
+          "f103",
+          "f102",
+          "f101"
+        ],
+        "sparse": [
+          "f111",
+          "f103",
+          "f101",
+          "f102"
+        ],
+        "candidates": [
+          "f111",
+          "f103",
+          "f102",
+          "f101"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f101",
+          "f102",
+          "f103",
+          "f111"
+        ]
+      }
+    }
+  },
+  "q15": {
+    "status": 200,
+    "response": {
+      "query": "Using filings available by July 31, 2025, what was Lakevale Spring Partners\u2019 gross margin for the quarter ended June 30, 2025?",
+      "answer": "Lakevale Spring Partners reported a gross margin of 36.2% for the three months ended March 31, 2025 [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f106",
+          "ticker": "LVSP",
+          "source": "Blinded evaluation passage",
+          "date": "2025-05-08",
+          "excerpt": "Lakevale Spring Partners reported a gross margin of 36.2% for the three months ended March 31, 2025.",
+          "relevance_score": 6.595056056976318,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f106",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 88,
+      "retrieval_scores": [
+        6.595056056976318
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 1,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 1,
+        "sparse_hits": 1,
+        "overlap": 1,
+        "results_from_dense": 1,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "Lakevale Spring Partners reported a gross margin of 36.2% for the three months ended March 31, 2025 [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f106"
+      ],
+      "trace": {
+        "dense": [
+          "f106"
+        ],
+        "sparse": [
+          "f106"
+        ],
+        "candidates": [
+          "f106"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f106"
+        ]
+      }
+    }
+  },
+  "q16": {
+    "status": 200,
+    "response": {
+      "query": "What was Windrift Instruments\u2019 research and development expense for the fiscal year ended January 31, 2026?",
+      "answer": "Capital expenditures at Windrift Instruments totaled $12.4 million for the fiscal year ended January 31, 2026 [Source 1].",
+      "citations": [
+        {
+          "chunk_id": "f110",
+          "ticker": "WDRI",
+          "source": "Blinded evaluation passage",
+          "date": "2026-04-06",
+          "excerpt": "Capital expenditures at Windrift Instruments totaled $12.4 million for the fiscal year ended January 31, 2026.",
+          "relevance_score": 7.395767688751221,
+          "doc_type": "10-K",
+          "url": "https://example.invalid/f110",
+          "accession_number": null,
+          "attribution": null
+        }
+      ],
+      "latency_ms": 26,
+      "retrieval_scores": [
+        7.395767688751221,
+        7.107470989227295
+      ],
+      "model_used": "gpt-5.6-luna",
+      "retrieval": {
+        "dense_raw_hits": 2,
+        "dense_excluded_unverified": 0,
+        "dense_hits": 2,
+        "sparse_hits": 2,
+        "overlap": 2,
+        "results_from_dense": 2,
+        "duplicates_collapsed": 0,
+        "mode": "hybrid",
+        "period_scope": null
+      },
+      "citation_support": [
+        {
+          "sentence": "Capital expenditures at Windrift Instruments totaled $12.4 million for the fiscal year ended January 31, 2026 [Source 1].",
+          "sources": [
+            1
+          ],
+          "verdict": "supported_lexically",
+          "missing_numbers": [],
+          "word_overlap": 1.0
+        }
+      ],
+      "retrieved_chunk_ids": [
+        "f110",
+        "f109"
+      ],
+      "trace": {
+        "dense": [
+          "f110",
+          "f109"
+        ],
+        "sparse": [
+          "f110",
+          "f109"
+        ],
+        "candidates": [
+          "f110",
+          "f109"
+        ],
+        "period_scoped": [],
+        "table_lane": [],
+        "reranked": [
+          "f110",
+          "f109"
+        ]
+      }
+    }
+  }
+}

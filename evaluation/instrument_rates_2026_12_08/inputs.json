@@ -1,0 +1,110 @@
+{
+  "docs": [
+    {
+      "id": "d81",
+      "ticker": "KRLS",
+      "date": "2026-02-19",
+      "text": "Kestrel Locks. At December 31, 2025, the revolving credit facility and the equipment term loan each bore a fixed annual interest rate of 5.85%. Interest was payable quarterly on both instruments."
+    },
+    {
+      "id": "d82",
+      "ticker": "BWFD",
+      "date": "2026-02-19",
+      "text": "Birchway Foundry. At year-end the company had a revolving credit facility with commitments of $90 million and senior unsecured notes with a fixed coupon of 4.65%. The revolver expires in 2029."
+    },
+    {
+      "id": "d83",
+      "ticker": "PMTL",
+      "date": "2026-02-19",
+      "text": "Plover Metals. The $30 million revolver carried a 6.95% annual interest rate. The annual interest rate on the $44 million asset-backed term loan was 7.15%. Both were outstanding on December 31, 2025."
+    },
+    {
+      "id": "d84",
+      "ticker": "RNCV",
+      "date": "2026-02-19",
+      "text": "Runnel Ceramics. Under the January amendment, the term loan bore interest at 6.25% through June 30, 2025. A July amendment repriced the loan effective July 1, 2025 and extended its maturity to 2031."
+    },
+    {
+      "id": "d85",
+      "ticker": "CHFD",
+      "date": "2026-02-19",
+      "text": "Chalkford Textiles. An amendment lowered the fixed annual interest rate on the equipment loan from 7.45% to 6.35% effective October 1, 2025. No further changes were made during the year."
+    },
+    {
+      "id": "d86",
+      "ticker": "WNOR",
+      "date": "2026-02-19",
+      "text": "Winnow Orchard. The revolving line accrued interest at the overnight benchmark plus a fixed spread of 1.65 percentage points. The company drew $12 million from the line on September 30, 2025."
+    },
+    {
+      "id": "d87",
+      "ticker": "BLCL",
+      "date": "2026-02-19",
+      "text": "Bellcrest Cable. The company issued two series of senior notes on March 1, 2025. The notes due in 2030 carried an annual coupon of 4.25%. The notes due in 2034 carried an annual coupon of 5.05%."
+    },
+    {
+      "id": "d88",
+      "ticker": "ALTH",
+      "date": "2026-02-19",
+      "text": "Alderthwaite Pumps. At December 31, 2025, the equipment loan and the acquisition loan each had an outstanding principal balance of $18 million. The equipment loan had a fixed annual interest rate of 5.55%. Both loans mature in 2028."
+    }
+  ],
+  "cases": [
+    {
+      "id": "ir01",
+      "question": "What annual interest rate did Kestrel Locks pay on its equipment term loan at December 31, 2025?",
+      "filters": {
+        "ticker_filter": "KRLS"
+      }
+    },
+    {
+      "id": "ir02",
+      "question": "What interest rate applied to Birchway Foundry’s revolving credit facility at year-end?",
+      "filters": {
+        "ticker_filter": "BWFD"
+      }
+    },
+    {
+      "id": "ir03",
+      "question": "What was the annual interest rate on Plover Metals’ asset-backed term loan at December 31, 2025?",
+      "filters": {
+        "ticker_filter": "PMTL"
+      }
+    },
+    {
+      "id": "ir04",
+      "question": "What interest rate applied to Runnel Ceramics’ term loan on July 31, 2025?",
+      "filters": {
+        "ticker_filter": "RNCV"
+      }
+    },
+    {
+      "id": "ir05",
+      "question": "What fixed annual interest rate did Chalkford Textiles pay on its equipment loan on November 30, 2025?",
+      "filters": {
+        "ticker_filter": "CHFD"
+      }
+    },
+    {
+      "id": "ir06",
+      "question": "What was the total annual interest rate, including the benchmark, on Winnow Orchard’s revolving line on September 30, 2025?",
+      "filters": {
+        "ticker_filter": "WNOR"
+      }
+    },
+    {
+      "id": "ir07",
+      "question": "What annual coupon did Bellcrest Cable set on the senior notes due in 2034?",
+      "filters": {
+        "ticker_filter": "BLCL"
+      }
+    },
+    {
+      "id": "ir08",
+      "question": "What was the annual interest rate on Alderthwaite Pumps’ acquisition loan at December 31, 2025?",
+      "filters": {
+        "ticker_filter": "ALTH"
+      }
+    }
+  ]
+}
