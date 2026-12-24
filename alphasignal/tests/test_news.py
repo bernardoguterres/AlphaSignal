@@ -563,3 +563,24 @@ def test_working_source_is_not_a_failure(feed_server):
     articles, failures = _read(url)
     assert [a.title for a in articles] == ["Apple raises its outlook"]
     assert failures == []
+
+
+def test_news_dated_in_the_future_is_skipped(news_ingester):
+    """It was stored, ignored until its date came, and then counted as fresh
+    news of that day."""
+    now = datetime.now(timezone.utc)
+    entries = []
+    for days in (0, 1, 20):
+        entry = MagicMock()
+        entry.summary = "Apple reported results for the quarter in a long statement."
+        fields = {
+            "title": f"Apple news {days}",
+            "link": f"https://example.com/{days}",
+            "published_parsed": (now + timedelta(days=days)).timetuple(),
+        }
+        entry.get.side_effect = lambda k, d=None, f=fields: f.get(k, d)
+        entries.append(entry)
+    with patch("alphasignal.ingestion.news.feedparser.parse") as parse:
+        parse.return_value = MagicMock(entries=entries)
+        articles = news_ingester.fetch_articles("AAPL")
+    assert [a.title for a in articles] == ["Apple news 0"]

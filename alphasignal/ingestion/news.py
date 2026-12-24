@@ -3,7 +3,7 @@
 import logging
 import re
 import urllib.request
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import feedparser
 from bs4 import BeautifulSoup
@@ -105,6 +105,7 @@ class NewsIngester:
 
         # Calculate cutoff date for filtering old articles
         cutoff_date = datetime.now() - timedelta(days=self.max_age_days)
+        today = datetime.now(timezone.utc).date()  # feed dates are UTC
 
         for source in self.sources:
             try:
@@ -131,6 +132,14 @@ class NewsIngester:
                     # Set ticker and source
                     article.ticker = ticker
                     article.source = source_name
+
+                    # A wrong date: the article would count as fresh news of a
+                    # later day.
+                    if article.published_date > today:
+                        logger.warning(
+                            f"Skipping {ticker} article dated {article.published_date}"
+                        )
+                        continue
 
                     # Filter by age
                     if (
