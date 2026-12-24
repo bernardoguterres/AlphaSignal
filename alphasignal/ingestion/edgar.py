@@ -9,7 +9,7 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 from sec_edgar_downloader import Downloader
-from sec_edgar_downloader._constants import DEFAULT_AFTER_DATE, DEFAULT_BEFORE_DATE
+from sec_edgar_downloader._constants import DEFAULT_AFTER_DATE
 from sec_edgar_downloader._utils import validate_and_parse_date
 
 from alphasignal.ingestion import RawDocument
@@ -84,6 +84,7 @@ class EDGARIngester:
                 Overrides years_back when set.
             before: Explicit end in the same formats as after. Defaults to today.
             failures: Receives one line per filing type that could not be fetched
+                and per filing that had to be left out
 
         Returns:
             List of RawDocument objects
@@ -92,17 +93,22 @@ class EDGARIngester:
             raise ValueError("fetch_filings requires either years_back or after")
         resolved_after = after or f"{datetime.now().year - years_back}-01-01"
 
+        # The library's own default is the day on which it was imported, so a
+        # server would never see a filing published after its start.
+        before = before or date.today()
+
         raw_documents = []
+
+        def skip(filing_dir: Path, reason: str) -> None:
+            logger.warning(f"Skipping {filing_dir}: {reason}")
+            if failures is not None:
+                failures.append(f"SEC {filing_type} {filing_dir.name}: {reason}")
 
         for filing_type in filing_types:
             try:
-                window_desc = (
-                    f"{resolved_after} to {before}"
-                    if before
-                    else f"{resolved_after} to present"
-                )
                 logger.info(
-                    f"Downloading {filing_type} filings for {ticker}, {window_desc}"
+                    f"Downloading {filing_type} filings for {ticker}, "
+                    f"{resolved_after} to {before}"
                 )
 
                 # Download filings
@@ -129,11 +135,7 @@ class EDGARIngester:
                 start_date = max(
                     DEFAULT_AFTER_DATE, validate_and_parse_date(resolved_after)
                 )
-                end_date = (
-                    DEFAULT_BEFORE_DATE
-                    if before is None
-                    else validate_and_parse_date(before)
-                )
+                end_date = validate_and_parse_date(before)
 
                 # Process each filing
                 for filing_dir in sorted(ticker_dir.iterdir()):
@@ -148,7 +150,7 @@ class EDGARIngester:
                     )
 
                     if not filing_files:
-                        logger.warning(f"No filing document found in {filing_dir}")
+                        skip(filing_dir, "no filing document found")
                         continue
 
                     filing_path = filing_files[0]
@@ -158,14 +160,10 @@ class EDGARIngester:
                             filing_dir
                         )
                     except ValueError as exc:
-                        logger.warning(
-                            "Skipping %s: invalid SEC header date: %s", filing_dir, exc
-                        )
+                        skip(filing_dir, f"invalid SEC header date: {exc}")
                         continue
                     if filing_date is None:
-                        logger.warning(
-                            f"Skipping {filing_dir}: no FILED AS OF DATE in SEC header"
-                        )
+                        skip(filing_dir, "no FILED AS OF DATE in SEC header")
                         continue
                     if not start_date <= filing_date <= end_date:
                         continue
@@ -173,7 +171,7 @@ class EDGARIngester:
                     # Parse the filing
                     text = self.parse_filing(filing_path)
                     if not text:
-                        logger.warning(f"Could not parse filing: {filing_path}")
+                        skip(filing_dir, "the document has no readable text")
                         continue
 
                     # Extract sections

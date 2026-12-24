@@ -6,8 +6,9 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
+import sec_edgar_downloader
 
-from alphasignal.ingestion import RawDocument
+from alphasignal.ingestion import RawDocument, edgar
 from alphasignal.ingestion.edgar import EDGARIngester
 
 
@@ -111,7 +112,7 @@ def test_fetch_filings_filters_cached_filings_before_parsing(edgar_ingester, rel
         end = date.today()
         start = date(end.year - 2, 1, 1)
         kwargs = {"years_back": 2}
-        expected_after, expected_before = start.isoformat(), None
+        expected_after, expected_before = start.isoformat(), end
     else:
         start, end = date(2015, 1, 1), date(2019, 12, 31)
         expected_after, expected_before = "2015-1-1", datetime(2019, 12, 31, 12)
@@ -554,3 +555,52 @@ def test_ingester_starts_while_the_sec_cannot_be_reached(test_config, tmp_path):
     with patch("alphasignal.ingestion.edgar.Downloader") as back:
         ingester.fetch_filings("AAPL", ["10-K"], 1)
     back.return_value.get.assert_called_once()  # not remembered as broken
+
+
+def _cached_filing(
+    ingester, name, filed, body="Synthetic company reporting sample. " * 40
+):
+    directory = ingester.download_dir / "sec-edgar-filings" / "AAPL" / "10-K" / name
+    directory.mkdir(parents=True)
+    (directory / "full-submission.txt").write_text(
+        f"<SEC-HEADER>\nFILED AS OF DATE: {filed}\n</SEC-HEADER>\n"
+    )
+    (directory / "primary-document.html").write_text(
+        f"<html><body>{body}</body></html>"
+    )
+
+
+def test_filings_published_after_the_server_started_are_fetched(
+    edgar_ingester, monkeypatch
+):
+    """The downloader library takes "today" once, when it is imported. A server
+    that had been running for a month missed every filing of that month."""
+    started = date.today() - timedelta(days=30)
+    for module in (edgar, sec_edgar_downloader._Downloader):
+        monkeypatch.setattr(module, "DEFAULT_BEFORE_DATE", started, raising=False)
+    _cached_filing(edgar_ingester, "0001234567-24-000001", f"{date.today():%Y%m%d}")
+
+    with patch.object(edgar_ingester.downloader, "get") as download:
+        results = edgar_ingester.fetch_filings("AAPL", ["10-K"], years_back=1)
+
+    assert [doc.filing_date for doc in results] == [date.today()]
+    assert download.call_args.kwargs["before"] == date.today()
+
+
+def test_skipped_filings_are_reported(edgar_ingester):
+    """They were left out with a line in the log, and the ingestion was reported
+    as complete."""
+    today = f"{date.today():%Y%m%d}"
+    _cached_filing(edgar_ingester, "0001234567-24-000001", today)
+    _cached_filing(edgar_ingester, "0001234567-24-000002", today, body="cut off")
+    _cached_filing(edgar_ingester, "0001234567-24-000003", "20241301")
+    _cached_filing(edgar_ingester, "0001234567-24-000004", "unknown")
+    failures = []
+    with patch.object(edgar_ingester.downloader, "get"):
+        results = edgar_ingester.fetch_filings(
+            "AAPL", ["10-K"], years_back=1, failures=failures
+        )
+    assert [doc.accession_number for doc in results] == ["0001234567-24-000001"]
+    assert [line.split(":")[0] for line in failures] == [
+        f"SEC 10-K 0001234567-24-00000{n}" for n in (2, 3, 4)
+    ]
