@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from alphasignal.retrieval.evaluator import RetrievalEvaluator
@@ -267,3 +268,13 @@ def test_golden_set_has_variety_of_question_types(golden_set_path):
     assert question_types.issubset(
         expected_types
     ), f"Unexpected question types: {question_types - expected_types}"
+
+
+def test_ndcg_does_not_reward_returning_fewer_results():
+    """One relevant hit and nothing else used to score a perfect 1.0."""
+    relevant = {"a", "b", "c"}
+    ndcg = RetrievalEvaluator.compute_ndcg
+    ideal = 1 + 1 / np.log2(3) + 1 / np.log2(4)
+    assert ndcg(["a"], relevant, 5) == pytest.approx(1 / ideal)
+    assert ndcg(["a"], relevant, 5) < ndcg(["a", "x", "b"], relevant, 5)
+    assert ndcg(["a", "b", "c"], relevant, 5) == pytest.approx(1.0)

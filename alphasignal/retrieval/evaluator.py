@@ -143,10 +143,10 @@ class RetrievalEvaluator:
             # Compute metrics for this query
             reciprocal_ranks.append(self.compute_mrr(retrieved_ids, relevant_chunk_ids))
             ndcg_5_scores.append(
-                self.compute_ndcg(retrieved_ids[:5], relevant_chunk_ids)
+                self.compute_ndcg(retrieved_ids[:5], relevant_chunk_ids, 5)
             )
             ndcg_10_scores.append(
-                self.compute_ndcg(retrieved_ids[:10], relevant_chunk_ids)
+                self.compute_ndcg(retrieved_ids[:10], relevant_chunk_ids, 10)
             )
             hit_1_scores.append(
                 self.compute_hit_at_k(retrieved_ids[:1], relevant_chunk_ids)
@@ -195,12 +195,16 @@ class RetrievalEvaluator:
         return 0.0
 
     @staticmethod
-    def compute_ndcg(retrieved_ids: list[str], relevant_ids: set[str]) -> float:
+    def compute_ndcg(
+        retrieved_ids: list[str], relevant_ids: set[str], k: int | None = None
+    ) -> float:
         """Compute Normalized Discounted Cumulative Gain.
 
         Args:
             retrieved_ids: List of retrieved chunk IDs in order
             relevant_ids: Set of relevant chunk IDs
+            k: Cutoff. The ideal ranking fills k places, so returning fewer
+                results than that is not rewarded.
 
         Returns:
             NDCG score in [0, 1]
@@ -216,7 +220,7 @@ class RetrievalEvaluator:
 
         # Compute IDCG (Ideal DCG)
         # Best case: all relevant items ranked first
-        ideal_ranks = min(len(retrieved_ids), len(relevant_ids))
+        ideal_ranks = min(k or len(retrieved_ids), len(relevant_ids))
         idcg = sum(1.0 / np.log2(rank + 1) for rank in range(1, ideal_ranks + 1))
 
         # Normalize
