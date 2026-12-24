@@ -121,3 +121,14 @@ def test_snapshot_activate_and_restore_round_trip(tmp_path, monkeypatch):
         .text
         == "first version text"
     )
+
+
+def test_corpus_scripts_exit_nonzero_when_a_source_failed(capsys):
+    from alphasignal.scripts._common import report_failures
+
+    clean = {"AAPL": {"failures": []}}
+    assert report_failures({"tickers": clean}) == 0
+    failed = {"MSFT": {"failures": ["SEC 10-K: HTTP 403"]}, "GS": {"error": "disk"}}
+    assert report_failures({"tickers": {**clean, **failed}}) == 1
+    out = capsys.readouterr().out
+    assert "MSFT: SEC 10-K: HTTP 403" in out and "GS: disk" in out

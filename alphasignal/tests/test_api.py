@@ -361,6 +361,25 @@ def test_ingest_endpoint_triggers_pipeline(client):
             assert mock_ingest.called
 
 
+@pytest.mark.parametrize(
+    "chunks,failures,status",
+    [(3, ["SEC 10-K: HTTP 403"], "partial"), (0, ["SEC 10-K: HTTP 403"], "failed")],
+)
+def test_ingest_reports_unreadable_sources(client, chunks, failures, status):
+    """Every source refusing used to answer "completed" with 0 chunks."""
+    state = client.app.state.app_state
+    result = IngestResult("AAPL", chunks, chunks, chunks, failures)
+    with (
+        patch.object(state.pipeline, "full_ingest", return_value=result),
+        patch.object(state.retriever, "build_bm25_index"),
+    ):
+        single = client.post("/ingest/AAPL").json()
+        batch = client.post("/ingest/batch", json={"tickers": ["AAPL"]}).json()
+    for answer in (single, batch["results"][0]):
+        assert answer["status"] == status
+        assert answer["failures"] == failures
+
+
 def test_ingest_batch_processes_all_tickers(client):
     """Test that batch ingest processes all tickers."""
     # Mock pipeline

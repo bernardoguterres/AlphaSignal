@@ -27,7 +27,7 @@ project_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(project_root))
 
 from alphasignal.ingestion.pipeline import IngestionPipeline
-from alphasignal.scripts._common import load_config
+from alphasignal.scripts._common import load_config, report_failures
 
 # Configure logging
 logging.basicConfig(
@@ -114,6 +114,7 @@ def main():
             corpus_stats["tickers"][ticker] = {
                 "chunks_created": result.chunks_created,
                 "chunks_embedded": result.chunks_embedded,
+                "failures": result.failures,
                 "num_filings": num_filings,
                 "date_range": date_range,
                 "backfill_time_seconds": round(elapsed, 2),
@@ -176,6 +177,8 @@ def main():
     print(f"  - Statistics saved to: {stats_path}")
     print()
 
+    return report_failures(corpus_stats)
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

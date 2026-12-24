@@ -151,7 +151,7 @@ def test_ingest_ticker_edgar_uses_config_defaults(pipeline, raw_doc):
 
     assert docs == [raw_doc]
     mock_fetch.assert_called_once_with(
-        ticker="AAPL", filing_types=["10-K"], years_back=2
+        ticker="AAPL", filing_types=["10-K"], years_back=2, failures=None
     )
 
 
@@ -163,7 +163,7 @@ def test_ingest_ticker_edgar_uses_override_args(pipeline, raw_doc):
         pipeline.ingest_ticker_edgar("AAPL", filing_types=["10-Q"], years_back=5)
 
     mock_fetch.assert_called_once_with(
-        ticker="AAPL", filing_types=["10-Q"], years_back=5
+        ticker="AAPL", filing_types=["10-Q"], years_back=5, failures=None
     )
 
 
@@ -175,7 +175,7 @@ def test_ingest_ticker_news(pipeline, raw_article):
         articles = pipeline.ingest_ticker_news("AAPL")
 
     assert articles == [raw_article]
-    mock_fetch.assert_called_once_with("AAPL")
+    mock_fetch.assert_called_once_with("AAPL", failures=None)
 
 
 def test_ingest_ticker_combines_filings_and_news(pipeline, raw_doc, raw_article):
@@ -812,3 +812,21 @@ def test_storage_startup_cleans_replaced_chunks_if_interrupted_before_cleanup(
         assert set(vectors.chunk_ids) == {new.chunk_id}
         assert metadata.get_content_hashes() == {new.chunk_id: new.content_hash}
     assert not pending_batch_path(vectors).exists()
+
+
+def test_ingestion_carries_source_failures(pipeline, raw_doc):
+    """A refused SEC download or a dead feed used to end as a clean run."""
+
+    def refused(ticker, failures=None, **kwargs):
+        failures.append("HTTP 403")
+        return []
+
+    with (
+        patch.object(pipeline.edgar_ingester, "fetch_filings", side_effect=refused),
+        patch.object(pipeline.news_ingester, "fetch_articles", side_effect=refused),
+    ):
+        assert pipeline.full_ingest("AAPL").failures == ["HTTP 403", "HTTP 403"]
+        backfill = pipeline.ingest_historical_filings(
+            "AAPL", after="2019-01-01", before="2019-12-31"
+        )
+    assert backfill.failures == ["HTTP 403"]

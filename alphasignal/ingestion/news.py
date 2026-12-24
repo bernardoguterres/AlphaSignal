@@ -2,10 +2,12 @@
 
 import logging
 import re
+import urllib.request
 from datetime import date, datetime, timedelta
 
 import feedparser
 from bs4 import BeautifulSoup
+from feedparser import exceptions
 
 from alphasignal.ingestion import RawArticle
 
@@ -40,6 +42,34 @@ def mentions_company(text: str, ticker: str) -> bool:
     return False
 
 
+class _FeedTimeout(urllib.request.BaseHandler):
+    """feedparser opens URLs without a timeout; a stalled feed never returned."""
+
+    seconds = 20
+
+    def http_request(self, request):
+        request.timeout = self.seconds
+        return request
+
+    https_request = http_request
+
+
+def _feed_problem(feed) -> str | None:
+    """Why a feed without entries is a failure, or None if it is just empty.
+
+    feedparser does not raise: a refused connection, an HTTP error and a block
+    page all come back as a feed with no entries.
+    """
+    status = feed.get("status")
+    if status is not None and status >= 400:
+        return f"HTTP {status}"
+    error = feed.get("bozo_exception")
+    # The base class of feedparser's remarks on headers and encoding.
+    if error and not isinstance(error, exceptions.ThingsNobodyCaresAboutButMe):
+        return str(error) or type(error).__name__
+    return None if feed.get("version") else "the answer is not a feed"
+
+
 class NewsIngester:
     """Ingests financial news from RSS feeds."""
 
@@ -57,15 +87,19 @@ class NewsIngester:
         self.max_age_days = news_config.get("max_age_days", 90)
         self.sources = news_config.get("sources", [])
 
-    def fetch_articles(self, ticker: str) -> list[RawArticle]:
+    def fetch_articles(
+        self, ticker: str, failures: list[str] | None = None
+    ) -> list[RawArticle]:
         """Fetch news articles for a ticker from RSS feeds.
 
         Args:
             ticker: Stock ticker symbol
+            failures: Receives one line per source that could not be read
 
         Returns:
             List of RawArticle objects
         """
+        failures = [] if failures is None else failures
         all_articles = []
         seen_urls = set()
 
@@ -83,7 +117,9 @@ class NewsIngester:
                 logger.info(f"Fetching news from {source_name} for {ticker}")
 
                 # Parse RSS feed
-                feed = feedparser.parse(url)
+                feed = feedparser.parse(url, handlers=[_FeedTimeout()])
+                if not feed.entries and (problem := _feed_problem(feed)):
+                    raise RuntimeError(problem)
 
                 # Process each entry
                 for entry in feed.entries:
@@ -124,6 +160,7 @@ class NewsIngester:
 
             except Exception as e:
                 logger.warning(f"Error fetching news from {source_name}: {e}")
+                failures.append(f"News from {source_name}: {e}")
                 # Continue with next source, don't raise
 
         logger.info(f"Fetched {len(all_articles)} articles for {ticker}")

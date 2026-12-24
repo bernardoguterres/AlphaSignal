@@ -68,3 +68,15 @@ def build_storage_components(
     embedder = Embedder(config, embedding_cache)
 
     return vector_store, metadata_store, embedder
+
+
+def report_failures(corpus_stats: dict) -> int:
+    """Print what could not be ingested. Returns the exit code for a scheduler."""
+    lines = []
+    for ticker, stats in corpus_stats["tickers"].items():
+        problems = [stats["error"]] if "error" in stats else stats["failures"]
+        lines += [f"  - {ticker}: {problem}" for problem in problems]
+    if lines:
+        print("INCOMPLETE - these sources could not be read:")
+        print("\n".join(lines))
+    return 1 if lines else 0

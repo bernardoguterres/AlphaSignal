@@ -1,7 +1,7 @@
 """Ingestion pipeline orchestration."""
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -40,6 +40,9 @@ class IngestResult:
     chunks_created: int
     chunks_embedded: int
     chunks_stored: int
+    # Sources that could not be read, one line each. Empty means every source
+    # answered, even if it had nothing new.
+    failures: list[str] = field(default_factory=list)
 
 
 class IngestionPipeline:
@@ -116,6 +119,7 @@ class IngestionPipeline:
         ticker: str,
         filing_types: list[str] | None = None,
         years_back: int | None = None,
+        failures: list[str] | None = None,
     ) -> list[RawDocument]:
         """Ingest SEC EDGAR filings for a ticker.
 
@@ -138,7 +142,10 @@ class IngestionPipeline:
 
         # Fetch filings
         raw_docs = self.edgar_ingester.fetch_filings(
-            ticker=ticker, filing_types=filing_types, years_back=years_back
+            ticker=ticker,
+            filing_types=filing_types,
+            years_back=years_back,
+            failures=failures,
         )
 
         logger.info(
@@ -147,7 +154,9 @@ class IngestionPipeline:
 
         return raw_docs
 
-    def ingest_ticker_news(self, ticker: str) -> list[RawArticle]:
+    def ingest_ticker_news(
+        self, ticker: str, failures: list[str] | None = None
+    ) -> list[RawArticle]:
         """Ingest financial news articles for a ticker.
 
         Args:
@@ -159,7 +168,7 @@ class IngestionPipeline:
         logger.info(f"Starting news ingestion for {ticker}")
 
         # Fetch articles
-        articles = self.news_ingester.fetch_articles(ticker)
+        articles = self.news_ingester.fetch_articles(ticker, failures=failures)
 
         logger.info(f"Completed news ingestion for {ticker}: {len(articles)} articles")
 
@@ -171,6 +180,7 @@ class IngestionPipeline:
         filing_types: list[str] | None = None,
         years_back: int | None = None,
         include_news: bool = True,
+        failures: list[str] | None = None,
     ) -> tuple[list[RawDocument], list[RawArticle]]:
         """Ingest both SEC filings and news articles for a ticker.
 
@@ -180,6 +190,7 @@ class IngestionPipeline:
             years_back: Years of historical filings to fetch. Defaults to config value.
             include_news: Also fetch current news (default). False re-ingests
                 filings only, leaving the news in the corpus as it is.
+            failures: Receives one line per source that could not be read
 
         Returns:
             Tuple of (raw_documents, raw_articles)
@@ -188,11 +199,16 @@ class IngestionPipeline:
 
         # Ingest EDGAR filings
         raw_docs = self.ingest_ticker_edgar(
-            ticker, filing_types=filing_types, years_back=years_back
+            ticker,
+            filing_types=filing_types,
+            years_back=years_back,
+            failures=failures,
         )
 
         # Ingest news articles
-        articles = self.ingest_ticker_news(ticker) if include_news else []
+        articles = (
+            self.ingest_ticker_news(ticker, failures=failures) if include_news else []
+        )
 
         logger.info(
             f"Completed full ingestion for {ticker}: "
@@ -433,11 +449,13 @@ class IngestionPipeline:
         # Ingest (kept as separate raw_docs/articles, not just the final
         # chunk list, so source_prefixes below can be computed even for a
         # document/article that yields zero chunks this run)
+        failures: list[str] = []
         raw_docs, articles = self.ingest_ticker(
             ticker,
             filing_types=filing_types,
             years_back=years_back,
             include_news=include_news,
+            failures=failures,
         )
         doc_chunks = self.chunk_documents(raw_docs)
         article_chunks = self.chunk_articles(articles)
@@ -463,6 +481,7 @@ class IngestionPipeline:
             chunks_created=len(chunks),
             chunks_embedded=len(embeddings),
             chunks_stored=len(chunks),
+            failures=failures,
         )
 
     def ingest_historical_filings(
@@ -507,8 +526,13 @@ class IngestionPipeline:
         if filing_types is None:
             filing_types = edgar_config.get("filing_types", ["10-K", "10-Q"])
 
+        failures: list[str] = []
         raw_docs = self.edgar_ingester.fetch_filings(
-            ticker=ticker, filing_types=filing_types, after=after, before=before
+            ticker=ticker,
+            filing_types=filing_types,
+            after=after,
+            before=before,
+            failures=failures,
         )
 
         chunks = _deduplicate_chunks(self.chunk_documents(raw_docs))
@@ -526,4 +550,5 @@ class IngestionPipeline:
             chunks_created=len(chunks),
             chunks_embedded=len(embeddings),
             chunks_stored=len(chunks),
+            failures=failures,
         )

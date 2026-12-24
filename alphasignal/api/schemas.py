@@ -167,10 +167,12 @@ class SentimentResponse(BaseModel):
 
 class IngestResponse(BaseModel):
     ticker: str
+    # "completed", "partial" (some sources could not be read) or "failed"
     status: str
     chunks_created: int
     chunks_stored: int
     latency_ms: int
+    failures: list[str] = []
 
 
 class BatchIngestRequest(BaseModel):

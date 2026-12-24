@@ -62,6 +62,7 @@ class EDGARIngester:
         years_back: int | None = None,
         after: str | date | None = None,
         before: str | date | None = None,
+        failures: list[str] | None = None,
     ) -> list[RawDocument]:
         """Download SEC filings for a ticker.
 
@@ -78,6 +79,7 @@ class EDGARIngester:
             after: Explicit start as a YYYY-MM-DD string, date, or datetime.
                 Overrides years_back when set.
             before: Explicit end in the same formats as after. Defaults to today.
+            failures: Receives one line per filing type that could not be fetched
 
         Returns:
             List of RawDocument objects
@@ -201,6 +203,8 @@ class EDGARIngester:
 
             except Exception as e:
                 logger.error(f"Error fetching {filing_type} filings for {ticker}: {e}")
+                if failures is not None:
+                    failures.append(f"SEC {filing_type}: {e}")
                 # Don't raise, just continue with next filing type
                 continue
 

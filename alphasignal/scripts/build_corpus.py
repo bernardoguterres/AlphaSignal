@@ -12,7 +12,7 @@ project_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(project_root))
 
 from alphasignal.ingestion.pipeline import IngestionPipeline
-from alphasignal.scripts._common import load_config
+from alphasignal.scripts._common import load_config, report_failures
 
 # Configure logging
 logging.basicConfig(
@@ -92,6 +92,7 @@ def main():
                 "chunks_created": result.chunks_created,
                 "chunks_embedded": result.chunks_embedded,
                 "chunks_stored": result.chunks_stored,
+                "failures": result.failures,
                 "num_filings": num_filings,
                 "num_articles": num_articles,
                 "date_range": date_range,
@@ -164,7 +165,7 @@ def main():
     logger.info(f"Saved corpus statistics to {stats_path}")
 
     # Print summary
-    print("\nCorpus built successfully:")
+    print("\nCorpus build finished:")
     print(f"  - {len(tickers)} tickers")
     print(f"  - {total_filings} SEC filings")
     print(f"  - {total_articles} news articles")
@@ -172,6 +173,8 @@ def main():
     print(f"  - Statistics saved to: {stats_path}")
     print()
 
+    return report_failures(corpus_stats)
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -435,7 +435,7 @@ def test_ingest_can_skip_news():
     p = IngestionPipeline.__new__(IngestionPipeline)
     p.ingest_ticker_edgar = lambda *a, **k: ["doc"]
     calls = []
-    p.ingest_ticker_news = lambda t: calls.append(t) or ["article"]
+    p.ingest_ticker_news = lambda t, **k: calls.append(t) or ["article"]
     assert p.ingest_ticker("NVDA", include_news=False) == (["doc"], [])
     assert calls == []
     assert p.ingest_ticker("NVDA") == (["doc"], ["article"])

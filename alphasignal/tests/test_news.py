@@ -1,12 +1,14 @@
 """Tests for financial news ingestion."""
 
+import threading
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-from alphasignal.ingestion import RawArticle
+from alphasignal.ingestion import RawArticle, news
 from alphasignal.ingestion.news import NewsIngester
 
 
@@ -473,3 +475,91 @@ def test_company_mention_is_whole_word(ticker, title, expected):
     from alphasignal.ingestion.news import mentions_company
 
     assert mentions_company(title, ticker) is expected
+
+
+# --- A source that cannot be read is reported, never "no news" ---
+
+_RSS = (
+    "<?xml version='1.0'?><rss version='2.0'><channel><title>t</title>%s"
+    "</channel></rss>"
+)
+_ITEM = (
+    "<item><title>Apple raises its outlook</title><link>http://x/1</link>"
+    "<pubDate>%s</pubDate><description>%s</description></item>"
+)
+
+
+@pytest.fixture
+def feed_server(monkeypatch):
+    """A local web server answering every request with `reply`."""
+
+    class Handler(BaseHTTPRequestHandler):
+        reply = (200, "", 0.0)
+
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            status, body, delay = type(self).reply
+            time.sleep(delay)
+            try:
+                self.send_response(status)
+                self.end_headers()
+                self.wfile.write(body.encode())
+            except OSError:
+                pass  # the client gave up
+
+    for name in ("http_proxy", "HTTP_PROXY", "all_proxy", "ALL_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield Handler, f"http://127.0.0.1:{server.server_port}/"
+    server.shutdown()
+    server.server_close()
+
+
+def _read(url):
+    sources = [{"name": "Feed", "url_template": url}]
+    ingester = NewsIngester({"ingestion": {"news": {"sources": sources}}})
+    failures = []
+    return ingester.fetch_articles("AAPL", failures=failures), failures
+
+
+@pytest.mark.parametrize(
+    "status,body,expected",
+    [
+        (403, "<html>no</html>", "HTTP 403"),
+        (429, "", "HTTP 429"),
+        (500, "", "HTTP 500"),
+        (200, "<html><body>Enable cookies</body></html>", "not a feed"),
+        (200, "", "not a feed"),
+    ],
+)
+def test_unreadable_source_is_reported(feed_server, caplog, status, body, expected):
+    handler, url = feed_server
+    handler.reply = (status, body, 0)
+    articles, failures = _read(url)
+    assert articles == []
+    assert len(failures) == 1 and expected in failures[0]
+    assert "Error fetching news from Feed" in caplog.text
+
+
+def test_unreachable_and_stalled_sources_are_reported(feed_server, monkeypatch):
+    handler, url = feed_server
+    monkeypatch.setattr(news._FeedTimeout, "seconds", 0.2)
+    handler.reply = (200, _RSS % "", 1.5)
+    _, failures = _read(url)
+    assert len(failures) == 1 and "timed out" in failures[0]
+    _, failures = _read("http://127.0.0.1:9/")
+    assert len(failures) == 1
+
+
+def test_working_source_is_not_a_failure(feed_server):
+    handler, url = feed_server
+    handler.reply = (200, _RSS % "", 0)
+    assert _read(url) == ([], [])
+    today = datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT")
+    handler.reply = (200, _RSS % (_ITEM % (today, "Apple said revenue rose. " * 4)), 0)
+    articles, failures = _read(url)
+    assert [a.title for a in articles] == ["Apple raises its outlook"]
+    assert failures == []

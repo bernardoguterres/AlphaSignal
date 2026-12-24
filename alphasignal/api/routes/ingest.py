@@ -18,13 +18,20 @@ from alphasignal.api.schemas import (
     IngestRequest,
     IngestResponse,
 )
-from alphasignal.ingestion.pipeline import IngestionPipeline
+from alphasignal.ingestion.pipeline import IngestionPipeline, IngestResult
 from alphasignal.ingestion.recovery import pending_batch_path
 from alphasignal.monitoring.metrics import MetricsCollector
 from alphasignal.retrieval.retriever import HybridRetriever
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
+
+
+def _status(result: IngestResult) -> str:
+    """An outage of every source used to be reported as "completed"."""
+    if not result.failures:
+        return "completed"
+    return "partial" if result.chunks_created else "failed"
 
 
 @router.post("/batch", response_model=BatchIngestResponse)
@@ -89,10 +96,11 @@ def ingest_batch(
             results.append(
                 IngestResponse(
                     ticker=ticker,
-                    status="completed",
+                    status=_status(result),
                     chunks_created=result.chunks_created,
                     chunks_stored=result.chunks_stored,
                     latency_ms=ticker_latency,
+                    failures=result.failures,
                 )
             )
 
@@ -182,10 +190,11 @@ def ingest(
 
         return IngestResponse(
             ticker=ticker,
-            status="completed",
+            status=_status(result),
             chunks_created=result.chunks_created,
             chunks_stored=result.chunks_stored,
             latency_ms=latency_ms,
+            failures=result.failures,
         )
 
     except Exception as e:

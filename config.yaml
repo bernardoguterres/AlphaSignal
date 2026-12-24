@@ -21,8 +21,6 @@ ingestion:
     sources:
       - name: "Yahoo Finance"
         url_template: "https://feeds.finance.yahoo.com/rss/2.0/headline?s={ticker}&region=US&lang=en-US"
-      - name: "Reuters"
-        url_template: "https://feeds.reuters.com/reuters/companyNews"
     max_articles_per_ticker: 50
     max_age_days: 90
 

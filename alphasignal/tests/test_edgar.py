@@ -345,6 +345,10 @@ def test_fetch_filings_handles_network_error(edgar_ingester):
 
         assert results == []
 
+        failures = []
+        edgar_ingester.fetch_filings("AAPL", ["10-K"], years_back=2, failures=failures)
+        assert failures == ["SEC 10-K: Network error"]
+
 
 def test_extract_filing_dates_parses_real_sec_header(edgar_ingester, tmp_path):
     """Regression test for the fixed bug where filing_date was always datetime.now().
