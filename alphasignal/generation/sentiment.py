@@ -446,11 +446,11 @@ Quote substantive evidence supporting the rating. Use an empty list for either s
         """Parse the model's JSON (tolerating surrounding text)."""
         try:
             data = json.loads(response_text.strip())
-        except json.JSONDecodeError:
+        except (ValueError, RecursionError):
             match = re.search(r"\{.*\}", response_text, re.DOTALL)
             try:
                 data = json.loads(match.group()) if match else None
-            except json.JSONDecodeError:
+            except (ValueError, RecursionError):
                 data = None
         if isinstance(data, dict):
             return data, True

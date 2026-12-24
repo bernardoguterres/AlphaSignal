@@ -693,6 +693,9 @@ class TestApiKeyAuth:
         monkeypatch.setenv("ALPHASIGNAL_API_KEY", "secret123")
         resp = client.get("/metrics/", headers={"X-API-Key": "wrong"})
         assert resp.status_code == 401
+        # used to raise in secrets.compare_digest and answer 500
+        resp = client.get("/metrics/", headers={"X-API-Key": "é".encode("latin-1")})
+        assert resp.status_code == 401
 
     def test_protected_route_ok_with_correct_key(self, client, monkeypatch):
         monkeypatch.setenv("ALPHASIGNAL_API_KEY", "secret123")

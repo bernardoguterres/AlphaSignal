@@ -475,3 +475,11 @@ def test_sentiment_cache_keyed_by_content_not_time(test_config, test_chunk, tmp_
         )
         extractor.extract_sentiment(changed)
         assert mock_client.chat.completions.create.call_count == 2
+
+
+@pytest.mark.parametrize("answer", ["[" * 100_000, '{"score": 1' + "0" * 5000 + "}"])
+def test_model_answer_json_refuses_to_decode_is_a_parse_error(test_config, answer):
+    """These raise RecursionError and ValueError, not JSONDecodeError."""
+    with patch("alphasignal.generation.sentiment.OpenAI"):
+        extractor = SentimentExtractor(test_config)
+    assert extractor._parse_sentiment_json(answer) == ({}, False)

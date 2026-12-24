@@ -170,5 +170,5 @@ def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
     expected = os.getenv("ALPHASIGNAL_API_KEY", "")
     if not expected:
         return  # auth not configured - open access
-    if not x_api_key or not secrets.compare_digest(x_api_key, expected):
+    if not secrets.compare_digest((x_api_key or "").encode(), expected.encode()):
         raise HTTPException(status_code=401, detail="Invalid or missing API key")
