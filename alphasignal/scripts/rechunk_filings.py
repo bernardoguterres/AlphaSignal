@@ -24,6 +24,7 @@ import logging
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 project_root = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(project_root))
@@ -47,7 +48,7 @@ def _local_docs(pipeline: IngestionPipeline, ticker: str, include_tables: bool):
     """RawDocuments for every local filing of `ticker`, via the normal
     fetch_filings() path with the SEC download switched off."""
     ing = pipeline.edgar_ingester
-    ing.downloader.get = lambda *a, **k: None  # local files only
+    ing.downloader = SimpleNamespace(get=lambda *a, **k: None)  # local files only
     ing.rate_limit_delay = 0
     types = (
         pipeline.config.get("ingestion", {})

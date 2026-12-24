@@ -538,3 +538,19 @@ def test_extract_sections_handles_internal_exception(edgar_ingester):
 
 
 # Integration tests for /ingest endpoint are in test_api.py
+
+
+def test_ingester_starts_while_the_sec_cannot_be_reached(test_config, tmp_path):
+    """Downloader() requests the SEC's ticker list, so the API did not start,
+    and answered no sentiment request, while the SEC was down."""
+    down = patch(
+        "alphasignal.ingestion.edgar.Downloader", side_effect=OSError("unreachable")
+    )
+    with down:
+        ingester = EDGARIngester(test_config, download_dir=str(tmp_path))
+        failures = []
+        assert ingester.fetch_filings("AAPL", ["10-K"], 1, failures=failures) == []
+        assert failures == ["SEC 10-K: unreachable"]
+    with patch("alphasignal.ingestion.edgar.Downloader") as back:
+        ingester.fetch_filings("AAPL", ["10-K"], 1)
+    back.return_value.get.assert_called_once()  # not remembered as broken

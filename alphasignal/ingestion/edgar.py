@@ -4,6 +4,7 @@ import logging
 import re
 import time
 from datetime import date, datetime
+from functools import cached_property
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -48,8 +49,11 @@ class EDGARIngester:
         edgar_config = config.get("ingestion", {}).get("edgar", {})
         self.rate_limit_delay = edgar_config.get("rate_limit_delay", 0.5)
 
-        # Initialize SEC EDGAR downloader
-        self.downloader = Downloader(
+    @cached_property
+    def downloader(self) -> Downloader:
+        """Created on first use: its constructor requests the SEC's ticker list,
+        and the API must also start while the SEC cannot be reached."""
+        return Downloader(
             company_name="AlphaSignal",
             email_address="research@alphasignal.com",
             download_folder=str(self.download_dir),
