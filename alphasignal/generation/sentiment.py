@@ -44,6 +44,7 @@ from pathlib import Path
 
 from openai import OpenAI
 
+from alphasignal import MODEL_TIMEOUT
 from alphasignal.ingestion.chunker import source_of
 from alphasignal.ingestion.tables import TABLE_SECTION_SUFFIX
 from alphasignal.api.schemas import SentimentSignal
@@ -99,7 +100,7 @@ Quote substantive evidence supporting the rating. Use an empty list for either s
         self.config = config
         generation_config = config.get("generation", {})
         s = config.get("sentiment", {})
-        self.client = OpenAI()
+        self.client = OpenAI(timeout=MODEL_TIMEOUT)
         self.model = generation_config.get("model", "gpt-5.6-luna")
         self.freshness_days = int(s.get("freshness_days", 30))
         self.half_life_days = float(s.get("half_life_days", 7))

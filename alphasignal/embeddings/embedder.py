@@ -6,6 +6,7 @@ import time
 import numpy as np
 from openai import OpenAI
 
+from alphasignal import MODEL_TIMEOUT
 from alphasignal.embeddings.cache import EmbeddingCache
 from alphasignal.ingestion import Chunk
 
@@ -33,7 +34,7 @@ class Embedder:
         self.retry_delay = embedding_config.get("retry_delay", 1.0)
 
         # Initialize OpenAI client (reads OPENAI_API_KEY from env)
-        self.client = OpenAI()
+        self.client = OpenAI(timeout=MODEL_TIMEOUT)
 
     def embed_texts(self, texts: list[str]) -> np.ndarray:
         """Embed a list of texts using OpenAI API.

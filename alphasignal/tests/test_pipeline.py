@@ -180,10 +180,11 @@ def test_ingest_ticker_news(pipeline, raw_article):
 
 def test_ingest_ticker_combines_filings_and_news(pipeline, raw_doc, raw_article):
     """Test that ingest_ticker returns both filings and articles."""
-    with patch.object(
-        pipeline.edgar_ingester, "fetch_filings", return_value=[raw_doc]
-    ), patch.object(
-        pipeline.news_ingester, "fetch_articles", return_value=[raw_article]
+    with (
+        patch.object(pipeline.edgar_ingester, "fetch_filings", return_value=[raw_doc]),
+        patch.object(
+            pipeline.news_ingester, "fetch_articles", return_value=[raw_article]
+        ),
     ):
         docs, articles = pipeline.ingest_ticker("AAPL")
 
@@ -224,10 +225,11 @@ def test_ingest_and_chunk_ticker_combines_docs_and_articles(
     pipeline, raw_doc, raw_article
 ):
     """Test that ingest_and_chunk_ticker produces chunks from both sources."""
-    with patch.object(
-        pipeline.edgar_ingester, "fetch_filings", return_value=[raw_doc]
-    ), patch.object(
-        pipeline.news_ingester, "fetch_articles", return_value=[raw_article]
+    with (
+        patch.object(pipeline.edgar_ingester, "fetch_filings", return_value=[raw_doc]),
+        patch.object(
+            pipeline.news_ingester, "fetch_articles", return_value=[raw_article]
+        ),
     ):
         chunks = pipeline.ingest_and_chunk_ticker("AAPL")
 
@@ -289,12 +291,10 @@ def test_full_ingest_runs_end_to_end_and_returns_counts(pipeline, raw_doc):
     def fake_embed_chunks(chunks):
         return {c.chunk_id: np.random.rand(1536).astype(np.float32) for c in chunks}
 
-    with patch.object(
-        pipeline.edgar_ingester, "fetch_filings", return_value=[raw_doc]
-    ), patch.object(
-        pipeline.news_ingester, "fetch_articles", return_value=[]
-    ), patch.object(
-        pipeline.embedder, "embed_chunks", side_effect=fake_embed_chunks
+    with (
+        patch.object(pipeline.edgar_ingester, "fetch_filings", return_value=[raw_doc]),
+        patch.object(pipeline.news_ingester, "fetch_articles", return_value=[]),
+        patch.object(pipeline.embedder, "embed_chunks", side_effect=fake_embed_chunks),
     ):
 
         result = pipeline.full_ingest("AAPL")
