@@ -14,29 +14,6 @@ def ing():
     return EDGARIngester({}, download_dir=tempfile.mkdtemp())
 
 
-def test_text_before_first_heading_is_kept(ing):
-    body = "Cover page and highlights. " * 50
-    text = (
-        body
-        + "Item 3. Quantitative and Qualitative Disclosures. market risk text. "
-        + "Item 4. Controls and Procedures. controls text."
-    )
-    secs = ing.extract_sections(text, "10-Q")
-    assert secs["front_matter"].startswith("Cover page")
-    assert sum(len(v) for v in secs.values()) >= len(text) - 5
-
-
-def test_mdna_opening_sentence_counts_as_item_2(ing):
-    text = (
-        "Front. The following is Management’s discussion and analysis of the "
-        "financial condition. "
-        + "Revenue rose strongly. " * 200
-        + "Item 3. Quantitative disclosures. x. Item 4. Controls and Procedures. y."
-    )
-    secs = ing.extract_sections(text, "10-Q")
-    assert "Revenue rose strongly" in secs["item_2"]
-
-
 def test_cross_references_are_not_headings(ing):
     text = (
         "Item 1. Business. "

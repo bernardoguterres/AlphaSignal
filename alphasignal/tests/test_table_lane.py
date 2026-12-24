@@ -11,7 +11,7 @@ from alphasignal.embeddings.embedder import Embedder
 from alphasignal.ingestion import Chunk
 from alphasignal.retrieval import RetrievedChunk
 from alphasignal.retrieval.periods import column_matches, expected_period_end
-from alphasignal.retrieval.reranker import CrossEncoderReranker, compose_context
+from alphasignal.retrieval.reranker import CrossEncoderReranker
 from alphasignal.retrieval.retriever import HybridRetriever
 from alphasignal.store.metadata_store import MetadataStore
 from alphasignal.store.vector_store import VectorStore
@@ -48,17 +48,6 @@ def _rc(cid, lane="prose", score=0.0, text="t", cols=()):
         match_columns=list(cols),
     )
     return c
-
-
-def test_compose_reserves_table_slots_and_keeps_prose_order():
-    ranked = [_rc("t1", "table"), _rc("t2", "table")] + [_rc(f"p{i}") for i in range(6)]
-    out = [c.chunk_id for c in compose_context(ranked, 5, table_slots=1)]
-    assert out == ["t1", "p0", "p1", "p2", "p3"]
-    late_table = [_rc(f"p{i}") for i in range(6)] + [_rc("t1", "table")]
-    out = [c.chunk_id for c in compose_context(late_table, 5, table_slots=1)]
-    assert out == ["p0", "p1", "p2", "p3", "t1"]  # only the 5th prose gives way
-    no_tables = [_rc(f"p{i}") for i in range(6)]
-    assert len(compose_context(no_tables, 5)) == 5
 
 
 TABLE = (

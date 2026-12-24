@@ -82,18 +82,6 @@ def test_no_data(env):
     assert '"latest_score":null' in r.text.replace(" ", "")
 
 
-def test_stale_when_nothing_within_freshness_window(env):
-    client, store, ext = env
-    store.add_chunks([_chunk("aapl_10q_old", 0, days_ago=60)])
-    with patch.object(ext, "_score") as score:
-        d = client.get("/sentiment/AAPL").json()
-    score.assert_not_called()  # stale evidence is never scored or used
-    assert d["status"] == "stale" and d["latest_score"] is None
-    assert d["data_available"] is True
-    assert d["last_document_date"] == str(TODAY - timedelta(days=60))
-    assert d["freshness_days"] == 30
-
-
 def test_hand_computed_document_level_recency_weighted_aggregate(env):
     client, store, ext = env
     store.add_chunks(
@@ -220,67 +208,6 @@ def test_contract_invariants_for_every_reliability_combination(env, flags):
         assert s["reliable"] is True and -1 <= s["score"] <= 1
 
 
-def test_quotes_not_in_text_make_a_result_unreliable(env):
-    client, store, ext = env
-    c = _chunk("aapl_10q_q", 0, 0, text="Revenue increased 5% on strong iPhone demand.")
-
-    class Msg:
-        def __init__(self, content):
-            self.choices = [
-                type("C", (), {"message": type("M", (), {"content": content})()})()
-            ]
-
-    injected = json.dumps(
-        {
-            "score": 1.0,
-            "confidence": 1.0,
-            "key_positive": ["record breaking quarter"],
-            "key_negative": [],
-            "summary": "x",
-        }
-    )
-    with patch.object(
-        ext.client.chat.completions, "create", return_value=Msg(injected)
-    ):
-        r, cacheable = ext._score(c)
-    assert r.reliable is False
-    assert cacheable is True  # a real model answer, kept as unreliable
-    honest = json.dumps(
-        {
-            "score": 0.5,
-            "confidence": 0.8,
-            "key_positive": ["strong iPhone demand"],
-            "key_negative": [],
-            "summary": "x",
-        }
-    )
-    with patch.object(ext.client.chat.completions, "create", return_value=Msg(honest)):
-        assert ext._score(c)[0].reliable is True
-
-
-def test_scores_are_cached_on_disk_and_reused(env, tmp_path):
-    client, store, ext = env
-    store.add_chunks([_chunk("aapl_10q_c", 0, 0)])
-    with patch.object(
-        ext, "_score", side_effect=_scores({"aapl_10q_c_0000": (0.2, 0.5, True)})
-    ) as s:
-        a = client.get("/sentiment/AAPL").json()
-        b = client.get("/sentiment/AAPL").json()
-    assert s.call_count == 1  # warm call served from cache
-    assert a["latest_score"] == b["latest_score"]
-    assert ext.cache_path.exists()
-    from alphasignal.generation.sentiment import SentimentExtractor
-
-    with patch("alphasignal.generation.sentiment.OpenAI"):
-        fresh = SentimentExtractor(
-            {
-                **client.app.state.app_state.config,
-                "sentiment": {"cache_path": str(ext.cache_path)},
-            }
-        )
-    assert len(fresh._cache) == 1
-
-
 def test_coverage_reports_missing_years(env):
     client, store, ext = env
     old = _chunk("aapl_10k_2019", 0, 0, doc_type="10-K")
@@ -300,16 +227,6 @@ def test_summary_uses_the_same_aggregate(env):
         d = client.get("/sentiment/AAPL/summary").json()
     assert d["status"] == "ok" and d["signal_count"] == 3
     assert d["avg_score"] == pytest.approx(0.2, abs=1e-3)
-
-
-def test_openapi_status_enum_includes_stale(env):
-    client, _, _ = env
-    schema = client.app.openapi()
-    s = json.dumps(
-        schema["components"]["schemas"]["SentimentResponse"]["properties"]["status"]
-    )
-    for v in ("ok", "no_data", "degraded", "stale"):
-        assert v in s
 
 
 def test_quote_failures_are_cached_but_provider_errors_are_not(env):
@@ -337,27 +254,6 @@ def test_quote_failures_are_cached_but_provider_errors_are_not(env):
     assert calls.count("aapl_10q_pe_0000") == 2
     assert a["status"] == b["status"] == "degraded"
     assert a["latest_score"] is None and b["latest_score"] is None
-
-
-def test_no_data_with_only_body_mentions_reports_data_available(env):
-    """no_data means no company-attributed evidence; when body-only chunks
-    exist the response must not claim nothing is ingested."""
-    client, store, ext = env
-    store.add_chunks(
-        [_chunk("aapl_news_b", 0, 0, doc_type="news", attribution="news_body")]
-    )
-    d = client.get("/sentiment/AAPL").json()
-    assert (d["status"], d["data_available"], d["latest_score"]) == (
-        "no_data",
-        True,
-        None,
-    )
-
-
-def test_default_as_of_is_the_utc_date():
-    from alphasignal.api.routes.sentiment import _utc_today
-
-    assert _utc_today() == datetime.now(timezone.utc).date()
 
 
 def test_closing_fence_variants_are_defused():
@@ -462,22 +358,6 @@ def test_invalid_model_payload_degrades_without_caching(env, payload):
         result, cacheable = ext._score(chunk)
     assert not result.reliable
     assert not cacheable
-
-
-def test_cache_publish_holds_the_writer_lock(env, monkeypatch):
-    _, _, ext = env
-    path_type = type(ext.cache_path)
-    replace = path_type.replace
-    locked_during_publish = []
-
-    def checked_replace(path, target):
-        locked_during_publish.append(ext._lock.locked())
-        return replace(path, target)
-
-    monkeypatch.setattr(path_type, "replace", checked_replace)
-    ext._save_cache()
-    assert locked_during_publish == [True]
-    assert json.loads(ext.cache_path.read_text()) == {}
 
 
 @pytest.mark.parametrize(

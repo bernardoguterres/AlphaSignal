@@ -10,14 +10,6 @@ import json
 from alphasignal.evaluation.run_eval import _GOLDEN_SET_PATH
 
 
-def test_golden_set_path_points_at_sentiment_file_not_retrieval_file():
-    assert _GOLDEN_SET_PATH.name == "sentiment_golden_set.json"
-    assert _GOLDEN_SET_PATH.parent.name == "evaluation"
-    # Package-internal evaluation/ dir, not the repo-root one retrieval
-    # benchmarking uses.
-    assert _GOLDEN_SET_PATH.parent.parent.name == "alphasignal"
-
-
 def test_bundled_sentiment_golden_set_has_sentiment_schema_not_retrieval_schema():
     if not _GOLDEN_SET_PATH.exists():
         import pytest

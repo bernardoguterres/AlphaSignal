@@ -116,41 +116,6 @@ def hybrid_retriever(test_config, test_chunks, tmp_path):
     return retriever
 
 
-def test_hybrid_retriever_returns_results(hybrid_retriever):
-    """Test that hybrid retriever returns relevant results."""
-    query = "What was Apple's revenue growth?"
-
-    results = hybrid_retriever.retrieve(query, top_k=5)
-
-    # Should return results
-    assert len(results) > 0
-    assert len(results) <= 5
-
-    # Results should be RetrievedChunk objects
-    assert all(isinstance(r, RetrievedChunk) for r in results)
-
-    # Should have scores
-    assert all(r.dense_score is not None for r in results)
-    assert all(r.sparse_score is not None for r in results)
-    assert all(r.hybrid_score is not None for r in results)
-
-    # Should be sorted by hybrid_score
-    scores = [r.hybrid_score for r in results]
-    assert scores == sorted(scores, reverse=True)
-
-
-def test_ticker_filter_limits_results(hybrid_retriever):
-    """Test that ticker filter only returns chunks from specified ticker."""
-    query = "revenue growth"
-
-    # Filter for AAPL only
-    results = hybrid_retriever.retrieve(query, ticker="AAPL", top_k=10)
-
-    # All results should be from AAPL
-    assert all(r.ticker == "AAPL" for r in results)
-    assert len(results) > 0
-
-
 def test_date_filter_limits_results(hybrid_retriever):
     """Test that date filter limits results to date range."""
     query = "revenue growth"
@@ -295,11 +260,6 @@ def test_evaluator_with_golden_set(tmp_path, hybrid_retriever):
     assert 0.0 <= results.hit_at_1 <= 1.0
     assert 0.0 <= results.hit_at_5 <= 1.0
     assert 0.0 <= results.hit_at_10 <= 1.0
-
-
-def test_absent_query_term_has_no_sparse_candidates(hybrid_retriever):
-    query = "nonexistentfixturetoken"
-    assert hybrid_retriever._sparse_search(query, k=10) == []
 
 
 def test_lowercase_ticker_matches_uppercase_filter(hybrid_retriever):

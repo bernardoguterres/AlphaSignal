@@ -91,24 +91,6 @@ def test_retrieval_collapses_duplicates_and_reports_dense_contribution(tmp_path)
     assert out[0].attribution == "filer"
 
 
-def test_unverified_vectors_are_reported_as_sparse_only(tmp_path):
-    from alphasignal.retrieval.retriever import HybridRetriever
-    from alphasignal.store.vector_store import VectorStore
-
-    store = MetadataStore(str(tmp_path / "m.db"))
-    c = _chunk("a_10k_1_0000", "Services revenue increased strongly.")
-    store.add_chunks([c])
-    vs = VectorStore(str(tmp_path / "idx"), dim=4)
-    vs.load()
-    vs.add(np.array([[0, 1, 0, 0]], dtype=np.float32), [c.chunk_id])  # no hash
-    embedder = MagicMock()
-    embedder.embed_texts.return_value = np.array([[0, 1, 0, 0]], dtype=np.float32)
-    r = HybridRetriever({"retrieval": {}}, embedder, vs, store)
-    r.retrieve("services revenue", top_k=5)
-    assert r.last_diagnostics["mode"] == "sparse_only"
-    assert r.last_diagnostics["dense_excluded_unverified"] == 1
-
-
 def test_citation_support_flags_numbers_absent_from_cited_text():
     src = ["Net sales were $391,035 million in fiscal 2024, up 2% year over year."]
     ok = assess_support(

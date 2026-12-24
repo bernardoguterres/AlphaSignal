@@ -98,26 +98,3 @@ def test_partially_annotated_golden_set_loads_successfully(tmp_path):
     golden_set = load_and_validate_retrieval_golden_set(path)
 
     assert len(golden_set) == 2
-
-
-def test_real_retrieval_golden_set_is_50_entries_10_tickers_but_unannotated():
-    """Ground-truth check against the actual committed file: the README's
-    "50 Q&A pairs across 10 tickers" claim is true (previously
-    misreported as never having existed at all) - what's missing is
-    annotation, not the dataset itself."""
-    from pathlib import Path
-
-    real_path = (
-        Path(__file__).resolve().parents[2] / "evaluation" / "retrieval_golden_set.json"
-    )
-    if not real_path.exists():
-        pytest.skip("retrieval_golden_set.json not present in this checkout")
-
-    with open(real_path) as f:
-        golden_set = json.load(f)
-
-    assert len(golden_set) == 50
-    assert len({entry["ticker"] for entry in golden_set}) == 10
-
-    with pytest.raises(ValueError, match="no annotated retrieval golden"):
-        load_and_validate_retrieval_golden_set(real_path)

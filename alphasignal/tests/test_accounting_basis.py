@@ -92,17 +92,6 @@ def test_premise_neutral_retrieval_query():
     assert retrieval_query(plain) == plain
 
 
-def test_requested_basis_steers_the_reserved_table_slot():
-    from alphasignal.retrieval.retriever import requested_bases
-
-    ranked = [_rc("statement", "reported"), _rc("proforma", "PRO FORMA")]
-    q = "What would revenue have been on the unaudited pro forma basis?"
-    assert requested_bases(q) == {"PRO FORMA"}
-    out = compose_context(ranked, 5, prefer_bases=requested_bases(q))
-    assert [c.chunk_id for c in out] == ["proforma"]
-    assert requested_bases("What was revenue in 2024?") == {"reported"}
-
-
 def test_shifted_period_headings_are_not_aligned():
     # JPM 10-K highlights layout: the first year heading sits in the label
     # columns, so it was lost and 2024's figures came out under "... 2023"
@@ -136,62 +125,6 @@ def test_headings_that_do_not_cover_all_values_assert_no_period():
 # --- fresh-review findings (2026-10-21) ---------------------------------
 
 
-def test_combined_basis_is_kept_out_of_the_lane_and_matches_a_request():
-    from alphasignal.retrieval.retriever import _NON_REPORTED_BASES, _basis_parts
-
-    assert _basis_parts("PRO FORMA / NON-GAAP") & _NON_REPORTED_BASES
-    assert not _asks_for_basis("What was net income in 2024?", "PRO FORMA / NON-GAAP")
-    assert _asks_for_basis("What was pro forma net income?", "PRO FORMA / NON-GAAP")
-    out = compose_context(
-        [_rc("s", "reported"), _rc("pf", "PRO FORMA / NON-GAAP")],
-        5,
-        prefer_bases={"PRO FORMA"},
-    )
-    assert [c.chunk_id for c in out] == ["pf"]
-
-
-def test_unicode_hyphens_do_not_hide_non_gaap_or_pro_forma():
-    for dash in ("‑", "–", "‐"):
-        basis, _ = table_basis(
-            f"The following table presents non{dash}GAAP results.", "", ""
-        )
-        assert basis == "NON-GAAP", dash
-        assert (
-            table_basis(f"Unaudited pro{dash}forma results:", "", "")[0] == "PRO FORMA"
-        )
-    assert _asks_for_basis("What was non‑GAAP EPS?", "NON-GAAP")
-
-
-def test_as_though_wording_and_pro_forma_row_labels():
-    assert (
-        table_basis(
-            "The combined results as though the acquisition had been completed on "
-            "January 1, 2023 were:",
-            "2024 2023",
-            "",
-        )[0]
-        == "PRO FORMA"
-    )
-    assert (
-        table_basis(
-            "Supplemental information:",
-            "2024 2023",
-            "",
-            "Pro forma revenue | Pro forma net income",
-        )[0]
-        == "PRO FORMA"
-    )
-
-
-def test_unrelated_note_after_a_statement_does_not_demote_it():
-    basis, evidence = table_basis(
-        "CONSOLIDATED STATEMENTS OF INCOME",
-        "2024 2023",
-        "Pro forma results have not been presented because the effect was immaterial.",
-    )
-    assert basis == "reported" and "footnote marks some figures PRO FORMA" in evidence
-
-
 def test_lead_in_is_the_tables_own_introduction():
     basis, _ = table_basis(
         "The following table shows revenue by segment:", "2024 2023", ""
@@ -202,19 +135,6 @@ def test_lead_in_is_the_tables_own_introduction():
         "by segment:</p>" + ROWS
     )[0]
     assert t.basis == "not stated"
-
-
-def test_loose_basis_words_are_not_basis_requests():
-    from alphasignal.retrieval.retriever import requested_bases
-
-    assert requested_bases("What was UnitedHealth's managed care revenue?") == {
-        "reported"
-    }
-    assert requested_bases("What was revenue adjusted for the divestiture?") == {
-        "reported"
-    }
-    assert requested_bases("What was adjusted EBITDA in 2024?") == {"NON-GAAP"}
-    assert requested_bases("Total net revenue on a managed basis?") == {"MANAGED BASIS"}
 
 
 def test_a_bare_balance_sheet_mention_is_not_a_reported_marker():

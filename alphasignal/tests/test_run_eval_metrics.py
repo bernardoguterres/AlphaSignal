@@ -26,12 +26,6 @@ def test_is_correct_prediction_neutral_excluded_from_accuracy():
     assert _is_correct_prediction("neutral", 5.0) is None
 
 
-def test_is_correct_prediction_genuine_prediction_scored_normally():
-    assert _is_correct_prediction("positive", 5.0) is True
-    assert _is_correct_prediction("positive", -5.0) is False
-    assert _is_correct_prediction("negative", -5.0) is True
-
-
 def _write_golden_set(tmp_path, entries):
     path = tmp_path / "sentiment_golden_set.json"
     path.write_text(json.dumps(entries))

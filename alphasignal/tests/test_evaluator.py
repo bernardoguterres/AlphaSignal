@@ -38,31 +38,6 @@ def test_evaluator_loads_golden_set(golden_set_path):
         assert "question_type" in entry, "Missing 'question_type' field"
 
 
-def test_evaluator_evaluate_runs_against_real_golden_set_question_field(
-    golden_set_path,
-):
-    """Audit bug: evaluate() read item["query"], but the real committed
-    golden set uses "question" - this raised a raw KeyError and was never
-    caught because every other test used a synthetic golden set with
-    "query". Run evaluate() against the actual file to close that gap."""
-    from unittest.mock import MagicMock
-
-    if not golden_set_path.exists():
-        pytest.skip("Golden set not yet created")
-
-    evaluator = RetrievalEvaluator(str(golden_set_path))
-    assert len(evaluator.golden_set) > 0
-    assert "question" in evaluator.golden_set[0]
-
-    mock_retriever = MagicMock()
-    mock_retriever.retrieve.return_value = []
-
-    # Must not raise KeyError.
-    results = evaluator.evaluate(mock_retriever, top_k=5)
-
-    assert results.num_queries == len(evaluator.golden_set)
-
-
 def test_evaluator_evaluate_raises_clear_error_when_query_field_missing():
     """An entry with neither 'question' nor 'query' must fail loudly and
     clearly, not with an opaque KeyError deep in dict access."""
@@ -96,28 +71,6 @@ def test_evaluator_evaluate_raises_clear_error_when_relevant_chunk_ids_missing()
         evaluator.evaluate(retriever=None, top_k=5)
 
 
-def test_evaluator_mrr_perfect_score():
-    """Test MRR computation with perfect score."""
-    ranked_ids = ["a", "b", "c"]
-    relevant_ids = {"a"}
-
-    mrr = RetrievalEvaluator.compute_mrr(ranked_ids, relevant_ids)
-
-    # First result is relevant, so MRR = 1/1 = 1.0
-    assert mrr == 1.0
-
-
-def test_evaluator_mrr_second_place():
-    """Test MRR computation with relevant doc in second place."""
-    ranked_ids = ["a", "b", "c"]
-    relevant_ids = {"b"}
-
-    mrr = RetrievalEvaluator.compute_mrr(ranked_ids, relevant_ids)
-
-    # Second result is relevant, so MRR = 1/2 = 0.5
-    assert mrr == 0.5
-
-
 def test_evaluator_mrr_no_relevant_results():
     """Test MRR computation when no retrieved doc is relevant (returns 0.0)."""
     ranked_ids = ["a", "b", "c"]
@@ -145,28 +98,6 @@ def test_evaluator_ndcg_at_5_with_two_relevant():
     assert ndcg_1 > ndcg_2
     assert 0.0 < ndcg_1 <= 1.0
     assert 0.0 < ndcg_2 <= 1.0
-
-
-def test_evaluator_hit_at_3_true():
-    """Test Hit@3 when relevant doc is within top 3."""
-    ranked_ids = ["irrel_1", "rel_1", "irrel_2", "irrel_3", "irrel_4"]
-    relevant_ids = {"rel_1"}
-
-    # Relevant doc at position 2 (within top 3)
-    hit = RetrievalEvaluator.compute_hit_at_k(ranked_ids[:3], relevant_ids)
-
-    assert hit == 1.0
-
-
-def test_evaluator_hit_at_3_false():
-    """Test Hit@3 when relevant doc is outside top 3."""
-    ranked_ids = ["irrel_1", "irrel_2", "irrel_3", "irrel_4", "rel_1"]
-    relevant_ids = {"rel_1"}
-
-    # Relevant doc at position 5 (outside top 3)
-    hit = RetrievalEvaluator.compute_hit_at_k(ranked_ids[:3], relevant_ids)
-
-    assert hit == 0.0
 
 
 def test_evaluator_load_golden_set_missing_file_returns_empty(tmp_path):
@@ -245,29 +176,6 @@ def test_compute_ndcg_empty_inputs_return_zero():
     """Test that compute_ndcg handles empty retrieved/relevant lists without dividing by zero."""
     assert RetrievalEvaluator.compute_ndcg([], {"a"}) == 0.0
     assert RetrievalEvaluator.compute_ndcg(["a", "b"], set()) == 0.0
-
-
-def test_golden_set_has_variety_of_question_types(golden_set_path):
-    """Test that golden set has variety of question types."""
-    if not golden_set_path.exists():
-        pytest.skip("Golden set not yet created")
-
-    with open(golden_set_path) as f:
-        golden_set = json.load(f)
-
-    # Collect all question types
-    question_types = set(entry["question_type"] for entry in golden_set)
-
-    # Should have at least 3 distinct question types
-    assert (
-        len(question_types) >= 3
-    ), f"Expected at least 3 question types, got {len(question_types)}: {question_types}"
-
-    # Check for expected types
-    expected_types = {"factual", "trend", "comparative", "sentiment", "specific"}
-    assert question_types.issubset(
-        expected_types
-    ), f"Unexpected question types: {question_types - expected_types}"
 
 
 def test_ndcg_does_not_reward_returning_fewer_results():

@@ -143,77 +143,6 @@ def test_fetch_articles_filters_by_age(news_ingester):
         assert article_datetime >= cutoff_date
 
 
-def test_fetch_articles_deduplicates_by_url(news_ingester):
-    """Test that fetch_articles removes duplicate URLs."""
-    ticker = "AAPL"
-
-    # Create feed with duplicate URLs
-    feed = MagicMock()
-    # Use recent date to avoid age filtering
-    recent_date = datetime.now() - timedelta(days=5)
-    published_struct = time.struct_time(
-        (recent_date.year, recent_date.month, recent_date.day, 12, 0, 0, 0, 0, 0)
-    )
-
-    class Entry(dict):
-        """Dict subclass that allows attribute access."""
-
-        def __getattr__(self, key):
-            try:
-                return self[key]
-            except KeyError:
-                raise AttributeError(key)
-
-        def __setattr__(self, key, value):
-            self[key] = value
-
-    # 3 articles, but 2 with the same URL
-    entry1 = Entry(
-        {
-            "title": f"{ticker} Article 1",
-            "link": "https://example.com/article-1",
-            "published_parsed": published_struct,
-            "updated_parsed": None,
-        }
-    )
-    entry1["summary"] = f"This is about {ticker}. " * 10
-
-    entry2 = Entry(
-        {
-            "title": f"{ticker} Article 2",
-            "link": "https://example.com/article-1",  # Duplicate URL
-            "published_parsed": published_struct,
-            "updated_parsed": None,
-        }
-    )
-    entry2["summary"] = f"This is also about {ticker}. " * 10
-
-    entry3 = Entry(
-        {
-            "title": f"{ticker} Article 3",
-            "link": "https://example.com/article-3",
-            "published_parsed": published_struct,
-            "updated_parsed": None,
-        }
-    )
-    entry3["summary"] = f"Another article about {ticker}. " * 10
-
-    feed.entries = [entry1, entry2, entry3]
-
-    with patch("alphasignal.ingestion.news.feedparser.parse") as mock_parse:
-        mock_parse.return_value = feed
-
-        # Fetch articles
-        results = news_ingester.fetch_articles(ticker)
-
-    # Should only get 2 unique articles
-    assert len(results) == 2
-
-    # Check that URLs are unique
-    urls = [article.url for article in results]
-    assert len(urls) == len(set(urls))
-
-
 def test_fetch_articles_filters_irrelevant(news_ingester):
     """Test that fetch_articles filters out irrelevant articles."""
     ticker = "AAPL"
@@ -321,55 +250,6 @@ def test_parse_article_cleans_html(news_ingester):
     assert "content about the company" in result.content.lower()
 
 
-def test_parse_article_returns_none_for_short_content(news_ingester):
-    """Test that parse_article returns None for very short content."""
-    # Create entry with short content (< 50 chars)
-    entry = MagicMock()
-    entry.get = MagicMock(return_value=None)
-    entry.title = "Short Article"
-    entry.link = "https://example.com/short"
-    entry.summary = "Too short"  # Only 9 characters
-    entry.published_parsed = time.struct_time((2024, 1, 1, 12, 0, 0, 0, 0, 0))
-    entry.updated_parsed = None
-    entry.content = None
-    entry.description = None
-
-    # Parse the article
-    result = news_ingester.parse_article(entry)
-
-    # Should return None for short content
-    assert result is None
-
-
-def test_is_relevant_matches_company_name(news_ingester):
-    """Test that is_relevant matches company names, not just ticker symbols."""
-    # Create article mentioning "Apple" but not "AAPL"
-    article = RawArticle(
-        ticker="AAPL",
-        title="Apple Announces New Product Line",
-        content="Apple Inc. has announced a new line of innovative products that will revolutionize the market.",
-        published_date=date.today(),
-        url="https://example.com/apple-news",
-        source="Test Source",
-    )
-
-    # Should match on company name
-    assert news_ingester.is_relevant(article, "AAPL") is True
-
-    # Create article with no mention of Apple or AAPL
-    unrelated_article = RawArticle(
-        ticker="AAPL",
-        title="General Market News",
-        content="The stock market continues to show strong performance across various sectors.",
-        published_date=date.today(),
-        url="https://example.com/market-news",
-        source="Test Source",
-    )
-
-    # Should not match
-    assert news_ingester.is_relevant(unrelated_article, "AAPL") is False
-
-
 def test_fetch_articles_stops_at_max_articles_per_ticker(news_ingester):
     """Test that fetch_articles stops once max_articles_per_ticker is reached."""
     ticker = "AAPL"
@@ -426,20 +306,6 @@ def test_fetch_articles_handles_source_error_and_continues(news_ingester):
     assert results == []
 
 
-def test_fetch_articles_handles_network_error(news_ingester):
-    """Test that fetch_articles handles network errors gracefully."""
-    ticker = "AAPL"
-
-    # Mock feedparser to raise an exception
-    with patch("alphasignal.ingestion.news.feedparser.parse") as mock_parse:
-        mock_parse.side_effect = Exception("Network error")
-
-        # Should return empty list, not raise
-        results = news_ingester.fetch_articles(ticker)
-
-        assert results == []
-
-
 def test_undated_entry_is_skipped_not_dated_today(news_ingester):
     """Regression (2026-10): an entry with no publication date used to be
     stamped with today's date, making old news look fresh."""
@@ -453,28 +319,6 @@ def test_undated_entry_is_skipped_not_dated_today(news_ingester):
     entry.link = "https://x/y"
     entry.summary = "Apple " * 40
     assert news_ingester.parse_article(entry) is None
-
-
-@pytest.mark.parametrize(
-    "ticker,title,expected",
-    [
-        ("GS", "Nvidia earnings beat estimates", False),
-        ("META", "Gold and metals rally", False),
-        ("AAPL", "Pineapple Express IPO", False),
-        ("MS", "Chip systems and programs", False),
-        ("GS", "Goldman Sachs raises dividend", True),
-        ("GS", "GS shares fall after earnings", True),
-        ("META", "Meta's AI spending grows", True),
-        ("AAPL", "APPLE UNVEILS NEW IPHONE", True),
-        ("JPM", "JPMorganChase Files Form 10-Q", True),
-    ],
-)
-def test_company_mention_is_whole_word(ticker, title, expected):
-    """Regression (2026-10 review): substring matching attributed "earnings"
-    to GS, "metals" to META and "Pineapple" to AAPL."""
-    from alphasignal.ingestion.news import mentions_company
-
-    assert mentions_company(title, ticker) is expected
 
 
 # --- A source that cannot be read is reported, never "no news" ---

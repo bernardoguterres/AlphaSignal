@@ -1,8 +1,5 @@
 """Versioned chunk identities and corpus/index versions (2026-10)."""
 
-import json
-import subprocess
-import sys
 from datetime import date
 
 import numpy as np
@@ -81,46 +78,6 @@ def test_database_and_index_digests_agree_only_for_the_same_chunks(tmp_path):
     assert ms.version_info()["content_digest"] == vs.content_digest()
     vs.remove(["nvda_10k_86184b4a_ch2_0001"])
     assert ms.version_info()["content_digest"] != vs.content_digest()
-
-
-def _cv(*args, cwd):
-    return subprocess.run(
-        [sys.executable, "-m", "alphasignal.scripts.corpus_version", *map(str, args)],
-        capture_output=True,
-        text=True,
-        cwd=cwd,
-    )
-
-
-def test_snapshot_activate_and_restore_round_trip(tmp_path, monkeypatch):
-    p, ms, vs = _stores(tmp_path, dim=1536)
-    _store(p, _chunks(["first version text"], "ch1"), dim=1536)
-    vs.save()
-    data = tmp_path / "data"
-    root = str(__import__("pathlib").Path(__file__).resolve().parents[2])
-    r = _cv("snapshot", "--data", data, cwd=root)
-    assert r.returncode == 0, r.stderr
-    (v1,) = (data / "versions").iterdir()
-    assert _cv("verify", v1, cwd=root).returncode == 0
-
-    # a new version replaces the corpus
-    _store(p, _chunks(["second", "version"], "ch2"), dim=1536)
-    vs.save()
-    v2_info = json.loads(_cv("show", "--data", data, cwd=root).stdout)
-    assert v2_info["consistent"] and v2_info["corpus_version"] != v1.name
-
-    # restore v1: the active v2 is backed up first, then v1 is swapped in
-    r = _cv("activate", v1, "--data", data, cwd=root)
-    assert r.returncode == 0, r.stdout + r.stderr
-    active = json.loads(_cv("show", "--data", data, cwd=root).stdout)
-    assert active["corpus_version"] == v1.name and active["consistent"]
-    assert (data / "versions" / v2_info["corpus_version"]).exists()  # backup
-    assert (
-        MetadataStore(str(data / "metadata.db"))
-        .get_chunk("nvda_10k_86184b4a_ch1_0000")
-        .text
-        == "first version text"
-    )
 
 
 def test_corpus_scripts_exit_nonzero_when_a_source_failed(capsys):

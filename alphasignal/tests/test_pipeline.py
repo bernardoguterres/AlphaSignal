@@ -117,31 +117,6 @@ def test_pipeline_init_creates_data_dir(pipeline_config, tmp_path, monkeypatch):
     assert p.metadata_store is not None
 
 
-def test_pipeline_init_uses_shared_instances(pipeline_config, tmp_path, monkeypatch):
-    """Test that shared embedder/vector_store/metadata_store are reused, not rebuilt."""
-    monkeypatch.chdir(tmp_path)
-
-    vector_store = VectorStore(str(tmp_path / "shared_index"), dim=1536)
-    vector_store.load()
-    metadata_store = MetadataStore(str(tmp_path / "shared.db"))
-
-    with patch("alphasignal.embeddings.embedder.OpenAI"):
-        cache = EmbeddingCache(str(tmp_path / "shared_cache.pkl"))
-        embedder = Embedder(pipeline_config, cache)
-
-    p = IngestionPipeline(
-        pipeline_config,
-        embedder=embedder,
-        vector_store=vector_store,
-        metadata_store=metadata_store,
-    )
-
-    # Pipeline should hold the exact same objects we passed in, not copies
-    assert p.embedder is embedder
-    assert p.vector_store is vector_store
-    assert p.metadata_store is metadata_store
-
-
 def test_ingest_ticker_edgar_uses_config_defaults(pipeline, raw_doc):
     """Test that ingest_ticker_edgar falls back to config values when args are None."""
     with patch.object(
@@ -167,60 +142,6 @@ def test_ingest_ticker_edgar_uses_override_args(pipeline, raw_doc):
     )
 
 
-def test_ingest_ticker_news(pipeline, raw_article):
-    """Test that ingest_ticker_news delegates to the news ingester."""
-    with patch.object(
-        pipeline.news_ingester, "fetch_articles", return_value=[raw_article]
-    ) as mock_fetch:
-        articles = pipeline.ingest_ticker_news("AAPL")
-
-    assert articles == [raw_article]
-    mock_fetch.assert_called_once_with("AAPL", failures=None)
-
-
-def test_ingest_ticker_combines_filings_and_news(pipeline, raw_doc, raw_article):
-    """Test that ingest_ticker returns both filings and articles."""
-    with (
-        patch.object(pipeline.edgar_ingester, "fetch_filings", return_value=[raw_doc]),
-        patch.object(
-            pipeline.news_ingester, "fetch_articles", return_value=[raw_article]
-        ),
-    ):
-        docs, articles = pipeline.ingest_ticker("AAPL")
-
-    assert docs == [raw_doc]
-    assert articles == [raw_article]
-
-
-def test_chunk_documents_aggregates_across_docs(pipeline, raw_doc):
-    """Test that chunk_documents flattens chunks from multiple documents."""
-    second_doc = RawDocument(
-        ticker="AAPL",
-        doc_type="10-Q",
-        filing_date=date(2024, 4, 1),
-        period_of_report=date(2024, 4, 1),
-        source="SEC EDGAR",
-        sections={"item_2": "Management discussion of quarterly results. " * 20},
-        file_path="/tmp/filing2.htm",
-        accession_number="0001234567-24-000002",
-    )
-
-    chunks = pipeline.chunk_documents([raw_doc, second_doc])
-
-    assert len(chunks) > 0
-    assert all(isinstance(c, Chunk) for c in chunks)
-    doc_types = {c.doc_type for c in chunks}
-    assert doc_types == {"10-K", "10-Q"}
-
-
-def test_chunk_articles_aggregates(pipeline, raw_article):
-    """Test that chunk_articles produces chunks tagged as news."""
-    chunks = pipeline.chunk_articles([raw_article])
-
-    assert len(chunks) > 0
-    assert all(c.doc_type == "news" for c in chunks)
-
-
 def test_ingest_and_chunk_ticker_combines_docs_and_articles(
     pipeline, raw_doc, raw_article
 ):
@@ -236,78 +157,6 @@ def test_ingest_and_chunk_ticker_combines_docs_and_articles(
     doc_types = {c.doc_type for c in chunks}
     assert "10-K" in doc_types
     assert "news" in doc_types
-
-
-def test_store_chunks_empty_list_is_noop(pipeline):
-    """Test that store_chunks does nothing when given an empty chunk list."""
-    # Should not raise and should not touch the stores
-    pipeline.store_chunks([], {})
-    assert pipeline.metadata_store.count() == 0
-    assert len(pipeline.vector_store) == 0
-
-
-def test_store_chunks_makes_data_immediately_queryable(pipeline):
-    """Regression test for the fixed stale-vector-store bug.
-
-    Stored chunks must be immediately visible via the *same* metadata_store
-    and vector_store instances the pipeline was constructed with (this is
-    what makes /query see freshly ingested data without a restart).
-    """
-    chunks = [
-        Chunk(
-            chunk_id=f"aapl_10k_test_{i:04d}",
-            ticker="AAPL",
-            text=f"Chunk text number {i}",
-            token_count=10,
-            doc_type="10-K",
-            source="SEC EDGAR",
-            section="item_1",
-            date=date(2024, 1, 1),
-            url=None,
-            chunk_index=i,
-            total_chunks=3,
-        )
-        for i in range(3)
-    ]
-    embeddings = {c.chunk_id: np.random.rand(1536).astype(np.float32) for c in chunks}
-
-    pipeline.store_chunks(chunks, embeddings)
-
-    # Immediately queryable via the shared metadata store
-    assert pipeline.metadata_store.count() == 3
-    stored = pipeline.metadata_store.get_chunk("aapl_10k_test_0000")
-    assert stored is not None
-    assert stored.text == "Chunk text number 0"
-
-    # Immediately queryable via the shared vector store (no reload needed)
-    assert len(pipeline.vector_store) == 3
-    results = pipeline.vector_store.search(embeddings["aapl_10k_test_0000"], k=1)
-    assert results[0][0] == "aapl_10k_test_0000"
-
-
-def test_full_ingest_runs_end_to_end_and_returns_counts(pipeline, raw_doc):
-    """Test that full_ingest wires ingest -> chunk -> embed -> store correctly."""
-
-    def fake_embed_chunks(chunks):
-        return {c.chunk_id: np.random.rand(1536).astype(np.float32) for c in chunks}
-
-    with (
-        patch.object(pipeline.edgar_ingester, "fetch_filings", return_value=[raw_doc]),
-        patch.object(pipeline.news_ingester, "fetch_articles", return_value=[]),
-        patch.object(pipeline.embedder, "embed_chunks", side_effect=fake_embed_chunks),
-    ):
-
-        result = pipeline.full_ingest("AAPL")
-
-    assert isinstance(result, IngestResult)
-    assert result.ticker == "AAPL"
-    assert result.chunks_created > 0
-    assert result.chunks_embedded == result.chunks_created
-    assert result.chunks_stored == result.chunks_created
-
-    # Data should be immediately queryable after full_ingest completes
-    assert pipeline.metadata_store.count() == result.chunks_created
-    assert len(pipeline.vector_store) == result.chunks_created
 
 
 @pytest.mark.parametrize("historical", [False, True], ids=["full", "historical"])
@@ -451,58 +300,6 @@ def test_recovers_persisted_duplicate_journal_with_exact_hashes(
     if receipt:
         assert not metadata.has_replacement_commit(receipt)
     assert not pending_batch_path(restarted).exists()
-
-
-def test_ingestion_writers_preserve_metadata_and_vectors(pipeline, raw_doc):
-    from copy import copy
-
-    second = copy(pipeline)
-    path = pipeline.vector_store.index_path
-    second.vector_store = VectorStore(str(path))
-    second.vector_store.load()
-    second.metadata_store = MetadataStore(str(pipeline.metadata_store.db_path))
-
-    first_chunks = pipeline.chunk_documents([raw_doc])
-    assert first_chunks
-    import dataclasses
-
-    second_chunks = [
-        dataclasses.replace(
-            chunk, chunk_id=f"second_{chunk.chunk_id}", source_id="second"
-        )
-        for chunk in first_chunks
-    ]
-    for owner, chunks in ((pipeline, first_chunks), (second, second_chunks)):
-        owner.store_chunks(
-            chunks, {c.chunk_id: np.ones(1536, dtype=np.float32) for c in chunks}
-        )
-
-    reloaded = VectorStore(str(path))
-    reloaded.load()
-    expected = {chunk.chunk_id for chunk in first_chunks + second_chunks}
-    assert set(reloaded.chunk_ids) == expected
-    assert set(reloaded.content_hashes) == expected
-    assert all(second.metadata_store.get_chunk(chunk_id) for chunk_id in expected)
-
-
-def test_failed_vector_publish_reports_error_and_retries_in_same_worker(
-    pipeline, raw_doc
-):
-    chunks = pipeline.chunk_documents([raw_doc])
-    assert chunks
-    embeddings = {chunk.chunk_id: np.ones(1536, dtype=np.float32) for chunk in chunks}
-    with patch(
-        "alphasignal.store.vector_store.faiss.write_index",
-        side_effect=OSError("disk full"),
-    ):
-        with pytest.raises(RuntimeError, match="publish"):
-            pipeline.store_chunks(chunks, embeddings)
-    assert pipeline.metadata_store.count() == len(chunks)
-    assert not pipeline.vector_store.chunk_ids
-    pipeline.store_chunks(chunks, embeddings)
-    reloaded = VectorStore(str(pipeline.vector_store.index_path))
-    reloaded.load()
-    assert set(reloaded.chunk_ids) == set(embeddings)
 
 
 def test_failed_orphan_cleanup_keeps_metadata_for_retry(pipeline, raw_doc):

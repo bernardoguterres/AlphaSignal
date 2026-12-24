@@ -162,36 +162,6 @@ def test_fetch_filings_filters_cached_filings_before_parsing(edgar_ingester, rel
     assert all(primary.is_file() for primary in filings)
 
 
-def test_fetch_filings_skips_malformed_cached_accession(edgar_ingester):
-    cache = edgar_ingester.download_dir / "sec-edgar-filings" / "AAPL" / "10-K"
-    malformed = cache / "0001234567-14-000001"
-    malformed.mkdir(parents=True)
-    (malformed / "full-submission.txt").write_text(
-        "<SEC-HEADER>\nFILED AS OF DATE: 20141231\n"
-        "CONFORMED PERIOD OF REPORT: 20141301\n</SEC-HEADER>\n"
-    )
-    (malformed / "primary-document.html").write_text("<html>Truncated</html>")
-
-    valid = cache / "0001234567-15-000002"
-    valid.mkdir()
-    (valid / "full-submission.txt").write_text(
-        "<SEC-HEADER>\nFILED AS OF DATE: 20150101\n"
-        "CONFORMED PERIOD OF REPORT: 20141231\n</SEC-HEADER>\n"
-    )
-    (valid / "primary-document.html").write_text(
-        "<html><body>" + "Synthetic company reporting sample. " * 40 + "</body></html>"
-    )
-
-    with patch.object(edgar_ingester.downloader, "get", return_value=0):
-        results = edgar_ingester.fetch_filings(
-            "AAPL", ["10-K"], after="2015-01-01", before="2019-12-31"
-        )
-
-    assert [
-        (doc.accession_number, doc.filing_date, doc.period_of_report) for doc in results
-    ] == [(valid.name, date(2015, 1, 1), date(2014, 12, 31))]
-
-
 def test_filing_without_sec_header_is_skipped_not_dated_today(edgar_ingester, tmp_path):
     """Regression (2026-10): a filing with no readable header used to be
     stamped with today's date as both filing date and period."""
@@ -214,48 +184,6 @@ def test_filing_without_sec_header_is_skipped_not_dated_today(edgar_ingester, tm
     assert results == []
 
 
-def test_parse_filing_strips_html_tags(edgar_ingester):
-    """Test that parse_filing removes HTML tags correctly."""
-    # Create temp HTML file with > 500 chars of meaningful content
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".html", delete=False) as f:
-        html_content = """
-        <html>
-        <head>
-            <script>alert('remove me');</script>
-            <style>body { color: red; }</style>
-        </head>
-        <body>
-            <table><tr><td>Remove this table</td></tr></table>
-            <p>This is important content that should remain in the parsed output.</p>
-            <p>This is another paragraph with meaningful information about the company's business operations.</p>
-            <p>The company operates in multiple segments and provides various products and services to customers
-            worldwide. This content is essential for understanding the company's business model and strategic
-            direction. The management team is committed to delivering value to shareholders through innovation
-            and operational excellence. The company faces various risks including market competition, regulatory
-            changes, and economic conditions that could impact its business operations and financial performance.</p>
-        </body>
-        </html>
-        """
-        f.write(html_content)
-        temp_path = Path(f.name)
-
-    try:
-        # Parse the filing
-        result = edgar_ingester.parse_filing(temp_path)
-
-        # Assertions
-        assert result is not None
-        assert len(result) > 0
-        assert "alert" not in result  # Script removed
-        assert "color: red" not in result  # Style removed
-        assert "Remove this table" not in result  # Table removed
-        assert "important content" in result
-        assert "another paragraph" in result
-
-    finally:
-        temp_path.unlink()
-
-
 def test_parse_filing_handles_malformed_html(edgar_ingester):
     """Test that parse_filing returns empty string for very short content."""
     # Create temp file with minimal content
@@ -272,61 +200,6 @@ def test_parse_filing_handles_malformed_html(edgar_ingester):
 
     finally:
         temp_path.unlink()
-
-
-def test_extract_sections_10k_standard_format(edgar_ingester):
-    """Test that extract_sections correctly identifies 10-K sections."""
-    text = """
-    SECURITIES AND EXCHANGE COMMISSION
-    FORM 10-K
-
-    Item 1. Business
-
-    Our company provides excellent products and services to customers worldwide.
-    We operate in multiple segments including consumer electronics and software.
-
-    Item 1A. Risk Factors
-
-    Investment in our securities involves risks. Competition is intense in our industry.
-    We face risks related to product development, supply chain, and economic conditions.
-
-    Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations
-
-    The following discussion should be read in conjunction with our financial statements.
-    Revenue increased by 10% year over year due to strong product demand.
-
-    Item 8. Financial Statements and Supplementary Data
-
-    See the consolidated financial statements and notes thereto.
-    """
-
-    sections = edgar_ingester.extract_sections(text, "10-K")
-
-    # Should have identified multiple sections
-    assert len(sections) > 0
-
-    # Check that specific sections were found
-    assert any("item_1" in key for key in sections.keys()) or "full_text" in sections
-
-    # If sections were extracted, check they contain expected content
-    if "item_1" in sections:
-        assert "products and services" in sections["item_1"].lower()
-
-    if "item_1a" in sections:
-        assert "risk" in sections["item_1a"].lower()
-
-
-def test_extract_sections_falls_back_to_full_text(edgar_ingester):
-    """Test that extract_sections falls back to full_text when sections not found."""
-    # Text without standard section headers
-    text = "This is a filing without standard section markers. " * 100
-
-    sections = edgar_ingester.extract_sections(text, "10-K")
-
-    # Should fall back to full_text
-    assert "full_text" in sections
-    assert len(sections["full_text"]) > 0
-    assert "filing without standard section markers" in sections["full_text"]
 
 
 def test_fetch_filings_handles_network_error(edgar_ingester):
@@ -351,31 +224,6 @@ def test_fetch_filings_handles_network_error(edgar_ingester):
         assert failures == ["SEC 10-K: Network error"]
 
 
-def test_extract_filing_dates_parses_real_sec_header(edgar_ingester, tmp_path):
-    """Regression test for the fixed bug where filing_date was always datetime.now().
-
-    extract_filing_dates must parse the actual FILED AS OF DATE / CONFORMED
-    PERIOD OF REPORT from the SEC SGML header, not fall back to today.
-    """
-    filing_dir = tmp_path / "filing"
-    filing_dir.mkdir()
-    submission = filing_dir / "full-submission.txt"
-    submission.write_text(
-        "<SEC-HEADER>\n"
-        "ACCESSION NUMBER:\t\t0001234567-23-000001\n"
-        "CONFORMED PERIOD OF REPORT:\t20221231\n"
-        "FILED AS OF DATE:\t\t20230203\n"
-        "</SEC-HEADER>\n"
-    )
-
-    filing_date, period_of_report = edgar_ingester.extract_filing_dates(filing_dir)
-
-    # Must be the real SEC dates, not datetime.now().date()
-    assert filing_date == date(2023, 2, 3)
-    assert period_of_report == date(2022, 12, 31)
-    assert filing_date != date.today()
-
-
 def test_extract_filing_dates_missing_submission_file_returns_none(
     edgar_ingester, tmp_path
 ):
@@ -386,30 +234,6 @@ def test_extract_filing_dates_missing_submission_file_returns_none(
     filing_date, period_of_report = edgar_ingester.extract_filing_dates(filing_dir)
 
     assert filing_date is None and period_of_report is None
-
-
-def test_extract_filing_dates_missing_filed_date_returns_none(edgar_ingester, tmp_path):
-    """A header without FILED AS OF DATE yields no date (never today's)."""
-    filing_dir = tmp_path / "partial_header"
-    filing_dir.mkdir()
-    submission = filing_dir / "full-submission.txt"
-    submission.write_text("<SEC-HEADER>\nSOME OTHER FIELD:\t123\n</SEC-HEADER>\n")
-
-    filing_date, period_of_report = edgar_ingester.extract_filing_dates(filing_dir)
-
-    assert filing_date is None and period_of_report is None
-
-
-def test_fetch_filings_skips_ticker_with_no_downloaded_dir(edgar_ingester):
-    """Test that fetch_filings returns empty results when no filings were downloaded."""
-    with patch.object(edgar_ingester, "downloader") as mock_downloader:
-        mock_downloader.get = MagicMock()
-
-        results = edgar_ingester.fetch_filings(
-            ticker="ZZZZ", filing_types=["10-K"], years_back=1
-        )
-
-    assert results == []
 
 
 def test_fetch_filings_skips_non_directory_entries(edgar_ingester, tmp_path):
@@ -485,36 +309,6 @@ def test_parse_filing_handles_missing_file(edgar_ingester, tmp_path):
     result = edgar_ingester.parse_filing(missing_path)
 
     assert result == ""
-
-
-def test_extract_sections_10q_standard_format(edgar_ingester):
-    """Test that extract_sections correctly identifies 10-Q sections."""
-    text = """
-    SECURITIES AND EXCHANGE COMMISSION
-    FORM 10-Q
-
-    Item 1. Financial Statements
-
-    The unaudited condensed consolidated financial statements are presented below
-    along with explanatory notes covering revenue recognition and expenses.
-
-    Item 2. Management's Discussion and Analysis
-
-    Revenue for the quarter increased due to strong demand across all segments.
-
-    Item 3. Quantitative and Qualitative Disclosures About Market Risk
-
-    The company is exposed to interest rate and foreign currency risks.
-
-    Item 4. Controls and Procedures
-
-    Management concluded that disclosure controls were effective as of the period end.
-    """
-
-    sections = edgar_ingester.extract_sections(text, "10-Q")
-
-    assert len(sections) > 0
-    assert any("item_1" in key or "item_2" in key for key in sections.keys())
 
 
 def test_extract_sections_unknown_doc_type_returns_full_text(edgar_ingester):

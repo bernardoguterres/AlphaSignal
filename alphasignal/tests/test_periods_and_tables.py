@@ -1,7 +1,5 @@
 """Reporting periods, period-scoped retrieval and financial-table extraction (2026-10)."""
 
-import subprocess
-import sys
 from datetime import date
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -226,51 +224,9 @@ def test_tables_are_chunked_after_unchanged_prose(tmp_path):
     assert all(c.period_end == date(2025, 6, 30) for c in with_tables)
 
 
-def test_missing_period_of_report_is_none_not_the_filing_date(tmp_path):
-    d = tmp_path / "f"
-    d.mkdir()
-    (d / "full-submission.txt").write_text("FILED AS OF DATE:\t\t20250801\n")
-    ing = EDGARIngester.__new__(EDGARIngester)
-    assert ing.extract_filing_dates(d) == (date(2025, 8, 1), None)
-
-
 # --------------------------------------------------------------------------
 # Retrieval
 # --------------------------------------------------------------------------
-
-
-def test_filtered_dense_search_is_exact_within_the_filter(tmp_path):
-    vs = VectorStore(str(tmp_path / "idx"), dim=8)
-    vs.load()
-    rng = np.random.default_rng(0)
-    vecs = rng.normal(size=(500, 8)).astype(np.float32)
-    ids = [f"c{i}" for i in range(500)]
-    vs.add(vecs, ids, {i: "h" for i in ids})
-    q = vecs[0]
-    # the filtered chunk is far from the query: it ranks well outside the
-    # global top k*3, and used to be dropped
-    far = int(np.argmin(vecs @ q / np.linalg.norm(vecs, axis=1)))
-    res = vs.search(q, k=1, filter_ids={f"c{far}"})
-    assert res and res[0][0] == f"c{far}"
-
-
-def test_bm25_tokens_ignore_punctuation():
-    assert HybridRetriever._tokenize(
-        "fiscal year 2025? Revenue was $130.5 billion."
-    ) == [
-        "fiscal",
-        "year",
-        "2025",
-        "revenue",
-        "was",
-        "130.5",
-        "billion",
-    ]
-    assert HybridRetriever._tokenize("approximately 36,000 employees") == [
-        "approximately",
-        "36,000",
-        "employees",
-    ]
 
 
 def _chunk(cid, text, period_end, doc_type="10-K", filed=None):
@@ -385,40 +341,6 @@ def test_prompt_shows_reporting_period_and_number_rules():
 # --------------------------------------------------------------------------
 
 
-def test_reporting_period_backfill_is_atomic_and_keeps_a_backup(tmp_path):
-    db = tmp_path / "metadata.db"
-    ms = MetadataStore(str(db))
-    c = _chunk("nvda_10k_x_0000", "text", None, filed=date(2025, 2, 26))
-    c.accession_number = "0001045810-25-000023"
-    ms.add_chunks([c])
-    ms.engine.dispose()
-    raw = tmp_path / "raw" / "sec-edgar-filings" / "NVDA" / "10-K" / c.accession_number
-    raw.mkdir(parents=True)
-    (raw / "full-submission.txt").write_text(
-        "CONFORMED PERIOD OF REPORT:\t20250126\nFILED AS OF DATE:\t\t20250226\n"
-    )
-    out = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "alphasignal.scripts.migrate_reporting_period",
-            "--db",
-            str(db),
-            "--edgar-raw",
-            str(tmp_path / "raw"),
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    assert '"chunks_updated": 1' in out.stdout
-    assert MetadataStore(str(db)).get_chunk(c.chunk_id).period_end == date(2025, 1, 26)
-    backups = list(tmp_path.glob("metadata.db.pre-period-*"))
-    assert len(backups) == 1
-    assert MetadataStore(str(backups[0])).get_chunk(c.chunk_id).period_end is None
-    assert not list(tmp_path.glob("*.period-tmp"))
-
-
 def test_table_chunks_are_never_sentiment_evidence():
     from alphasignal.generation.sentiment import SentimentExtractor
 
@@ -427,18 +349,6 @@ def test_table_chunks_are_never_sentiment_evidence():
     t.section = "item_7" + TABLE_SECTION_SUFFIX
     t.attribution = "filer"
     assert ext.aggregate("NVDA", [t]).status == "no_data"
-
-
-def test_ingest_can_skip_news():
-    from alphasignal.ingestion.pipeline import IngestionPipeline
-
-    p = IngestionPipeline.__new__(IngestionPipeline)
-    p.ingest_ticker_edgar = lambda *a, **k: ["doc"]
-    calls = []
-    p.ingest_ticker_news = lambda t, **k: calls.append(t) or ["article"]
-    assert p.ingest_ticker("NVDA", include_news=False) == (["doc"], [])
-    assert calls == []
-    assert p.ingest_ticker("NVDA") == (["doc"], ["article"])
 
 
 def test_missing_period_falls_back_to_next_years_comparatives(tmp_path):

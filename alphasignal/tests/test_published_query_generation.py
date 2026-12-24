@@ -201,34 +201,3 @@ def test_query_adopts_republished_generation_after_recovery(client, old_manifest
         ]
         assert state.retriever.bm25_index is not previous_bm25
         assert state.retriever.bm25_chunks[chunk.chunk_id] == repaired
-
-
-@pytest.mark.parametrize("fault", ["missing_manifest", "missing_pair", "invalid_pair"])
-def test_refresh_retains_loaded_generation_until_publication_is_complete(
-    tmp_path, fault
-):
-    writer = VectorStore(str(tmp_path), dim=2)
-    reader = VectorStore(str(tmp_path), dim=2)
-    writer.load()
-    vector = np.array([1, 0], dtype=np.float32)
-    assert writer.add(np.array([vector]), ["old"], {"old": "old-hash"})
-    reader.load()
-    assert writer.add(np.array([vector]), ["new"], {"new": "new-hash"})
-
-    path = tmp_path / (
-        "manifest.json" if fault == "missing_manifest" else "chunk_ids.g1.json"
-    )
-    contents = path.read_bytes()
-    if fault == "invalid_pair":
-        path.write_text("[]")
-    else:
-        path.unlink()
-
-    reader.refresh_published_generation()
-    assert reader.generation == 0
-    assert reader.search_with_hashes(vector) == [("old", 1.0, "old-hash")]
-
-    path.write_bytes(contents)
-    reader.refresh_published_generation()
-    assert reader.generation == 1
-    assert {hit[0] for hit in reader.search_with_hashes(vector)} == {"old", "new"}

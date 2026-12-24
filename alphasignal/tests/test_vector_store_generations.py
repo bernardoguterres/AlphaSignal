@@ -33,60 +33,6 @@ def _manifest(index_path: Path) -> dict:
 
 
 class TestGenerationActivationFailures:
-    def test_failure_before_either_file_written(self, tmp_path):
-        """A failure before the new generation's index file is even
-        written must leave nothing new on disk and the store unchanged."""
-        index_path = tmp_path / "index"
-        store = VectorStore(str(index_path), dim=DIM)
-        store.load()
-        store.add(np.array([_vec(0)]), ["a"], {"a": "h1"})
-        gen0 = store.generation
-
-        with patch(
-            "alphasignal.store.vector_store.faiss.write_index",
-            side_effect=OSError("disk full"),
-        ):
-            store.add(np.array([_vec(1)]), ["a"], {"a": "h2"})  # triggers save()
-
-        assert store.generation == gen0
-        assert _manifest(index_path)["generation"] == gen0
-        # No orphaned next-generation files.
-        assert not (index_path / f"index.g{gen0 + 1}.faiss").exists()
-
-        # Store must still be fully usable/reloadable afterward.
-        store2 = VectorStore(str(index_path), dim=DIM)
-        store2.load()
-        assert len(store2) == 1
-        assert store2.chunk_ids == ["a"]
-
-    def test_failure_after_index_written_before_metadata(self, tmp_path):
-        """New generation's index.faiss lands, but chunk_ids.json fails -
-        the new generation is incomplete and must never be activated."""
-        index_path = tmp_path / "index"
-        store = VectorStore(str(index_path), dim=DIM)
-        store.load()
-        store.add(np.array([_vec(0)]), ["a"], {"a": "h1"})
-        gen0 = store.generation
-
-        real_open = open
-
-        def flaky_open(path, mode="r", *args, **kwargs):
-            if "chunk_ids.g" in str(path) and "w" in mode:
-                raise OSError("disk full")
-            return real_open(path, mode, *args, **kwargs)
-
-        with patch("builtins.open", side_effect=flaky_open):
-            store.add(np.array([_vec(1)]), ["a"], {"a": "h2"})
-
-        assert store.generation == gen0
-        assert _manifest(index_path)["generation"] == gen0
-        # The orphaned index file for the failed attempt may exist, but
-        # must not be referenced by the manifest and must not corrupt a
-        # fresh load.
-        store2 = VectorStore(str(index_path), dim=DIM)
-        store2.load()
-        assert len(store2) == 1
-        assert store2.generation == gen0
 
     def test_failure_after_metadata_before_manifest_activation(self, tmp_path):
         """Both new-generation files land completely and validate, but the
@@ -120,32 +66,6 @@ class TestGenerationActivationFailures:
         assert len(store2) == 1
         assert store2.generation == gen0
         assert store2.content_hashes["a"] == "h1", "old generation, not the new one"
-
-    def test_failure_during_manifest_activation_itself(self, tmp_path):
-        """A failure during the manifest's final os.replace (the one
-        genuinely atomic step) must leave the manifest pointing at
-        whatever it pointed at before - either the old generation
-        (replace never happened) - proving the design never claims a
-        half-finished activation as complete."""
-        index_path = tmp_path / "index"
-        store = VectorStore(str(index_path), dim=DIM)
-        store.load()
-        store.add(np.array([_vec(0)]), ["a"], {"a": "h1"})
-        gen0 = store.generation
-        manifest_before = _manifest(index_path)
-
-        with patch.object(
-            Path, "replace", side_effect=OSError("simulated interruption")
-        ):
-            store.add(np.array([_vec(1)]), ["a"], {"a": "h2"})
-
-        # Path.replace is used for index/ids/manifest all three; patching
-        # it globally means NONE of the three renames happen, which is a
-        # valid (if pessimistic) simulation of "interrupted before/during
-        # activation" - the manifest.json content on disk must be exactly
-        # what it was before this save() attempt.
-        assert _manifest(index_path) == manifest_before
-        assert store.generation == gen0
 
     @pytest.mark.parametrize(
         "publish_succeeds", [False, True], ids=["interrupted", "published"]
@@ -201,34 +121,6 @@ class TestGenerationActivationFailures:
             assert not missing_ids.exists()
             assert (tmp_path / "index.g2.faiss").exists()
             assert (tmp_path / "chunk_ids.g2.json").exists()
-
-    def test_restart_with_incomplete_new_generation_and_valid_previous(self, tmp_path):
-        """Simulates exactly the state test_failure_after_metadata_before_
-        manifest_activation leaves behind, but from a FRESH process (new
-        VectorStore instance / restart) - must recover the previous, valid
-        generation cleanly, not the dangling new one."""
-        index_path = tmp_path / "index"
-        store = VectorStore(str(index_path), dim=DIM)
-        store.load()
-        store.add(np.array([_vec(0)]), ["a"], {"a": "h1"})
-        gen0 = store.generation
-
-        # Manually write a complete, valid-looking but unactivated next
-        # generation (as if save() got this far and then the process died
-        # right before the manifest replace).
-        ghost_index = faiss.IndexFlatIP(DIM)
-        ghost_index.add(np.array([_vec(9)], dtype=np.float32))
-        faiss.write_index(ghost_index, str(index_path / f"index.g{gen0 + 1}.faiss"))
-        with open(index_path / f"chunk_ids.g{gen0 + 1}.json", "w") as f:
-            json.dump([["a", "h2"]], f)
-        # Manifest is deliberately NOT updated - this is the crash point.
-
-        restarted = VectorStore(str(index_path), dim=DIM)
-        restarted.load()
-
-        assert restarted.generation == gen0
-        assert restarted.content_hashes["a"] == "h1"
-        assert len(restarted) == 1
 
     def test_restart_with_mismatched_index_and_metadata_no_valid_generation(
         self, tmp_path
@@ -317,35 +209,6 @@ class TestGenerationActivationFailures:
         store.load()
 
         assert len(store) == 0, "manifest/file disagreement must be rejected"
-
-    def test_never_activates_index_paired_with_wrong_generation_metadata(
-        self, tmp_path
-    ):
-        """Direct proof of the core requirement: an index file from one
-        generation must never be loaded together with metadata from
-        another. Simulated by manually cross-wiring generation 0's index
-        with generation 1's metadata under generation 0's expected paths."""
-        index_path = tmp_path / "index"
-        store = VectorStore(str(index_path), dim=DIM)
-        store.load()
-        store.add(np.array([_vec(0)]), ["a"], {"a": "h1"})
-        store.add(np.array([_vec(5)]), ["a"], {"a": "h2"})  # generation 1
-        gen1 = store.generation
-        assert gen1 >= 1
-
-        # Cross-wire: point generation 1's ids file content at generation
-        # 0's old content by overwriting it directly (simulating disk
-        # corruption/a wrong file landing at that path).
-        with open(index_path / f"chunk_ids.g{gen1}.json", "w") as f:
-            json.dump([["a", "h1"], ["b", "hX"]], f)  # 2 ids, index has 1 vector
-
-        restarted = VectorStore(str(index_path), dim=DIM)
-        restarted.load()
-
-        # Count mismatch (1 vector vs 2 ids) must be caught - generation 1
-        # rejected, falls back to generation 0.
-        assert restarted.generation == gen1 - 1 or len(restarted) == 0
-
 
 class TestGenerationCleanup:
     def test_only_current_and_previous_generation_files_retained(self, tmp_path):

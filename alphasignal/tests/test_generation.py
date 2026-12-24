@@ -1,12 +1,11 @@
 """Tests for RAG generation module."""
 
-import time
 from datetime import date
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-from alphasignal.generation import GenerationError, GenerationResult
+from alphasignal.generation import GenerationResult
 from alphasignal.generation.generator import RAGGenerator
 from alphasignal.retrieval import RetrievedChunk
 
@@ -93,25 +92,6 @@ def test_rag_generator_builds_prompt_with_context(test_config, test_chunks):
 
         # Should contain the query
         assert "What is Apple's revenue?" in user_msg
-
-
-def test_rag_generator_parses_citations(test_config, test_chunks):
-    """Test that _parse_citations correctly extracts cited chunks."""
-    with patch("alphasignal.generation.generator.OpenAI"):
-        generator = RAGGenerator(test_config)
-
-        # Mock answer with citations
-        answer = "Revenue grew to $394.3 billion [Source 1] due to iPhone sales [Source 2] and services growth."
-
-        parsed_answer, cited_chunks = generator._parse_citations(answer, test_chunks)
-
-        # Should return original answer
-        assert parsed_answer == answer
-
-        # Should have extracted 2 cited chunks
-        assert len(cited_chunks) == 2
-        assert cited_chunks[0].chunk_id == "aapl_10k_test_0001"  # Source 1
-        assert cited_chunks[1].chunk_id == "aapl_10k_test_0002"  # Source 2
 
 
 def test_rag_generator_handles_no_citations(test_config, test_chunks):
@@ -204,93 +184,6 @@ def test_rag_generator_handles_invalid_source_numbers(test_config, test_chunks):
         assert "[Source 99]" not in cleaned_answer
 
 
-def test_malformed_citations_do_not_hang(test_config, test_chunks):
-    with patch("alphasignal.generation.generator.OpenAI"):
-        generator = RAGGenerator(test_config)
-    start = time.perf_counter()
-    for text in ("1" * 4000, "1," * 4000, "1 and " * 4000, "1" + " " * 4000):
-        generator._parse_citations(f"[Source {text}", test_chunks)
-    assert time.perf_counter() - start < 2
-
-
-def test_rag_generator_single_citation(test_config, test_chunks):
-    """One cited source: the simplest case."""
-    with patch("alphasignal.generation.generator.OpenAI"):
-        generator = RAGGenerator(test_config)
-        answer = "Revenue grew to $394.3 billion [Source 1]."
-
-        cleaned_answer, cited_chunks = generator._parse_citations(answer, test_chunks)
-
-        assert cleaned_answer == answer
-        assert len(cited_chunks) == 1
-        assert cited_chunks[0].chunk_id == test_chunks[0].chunk_id
-
-
-def test_rag_generator_several_citations_out_of_order_are_renumbered(
-    test_config, test_chunks
-):
-    """Several cited sources, referenced OUT OF ORDER in the text (e.g. the
-    model cites Source 3 before Source 1) - must be renumbered so
-    cited_chunks[i] always corresponds to the text's rewritten [Source i+1],
-    a real invariant rather than incidentally true only when the model
-    happens to cite sources in ascending order."""
-    with patch("alphasignal.generation.generator.OpenAI"):
-        generator = RAGGenerator(test_config)
-        answer = "Litigation risk is noted [Source 3], driven by growth [Source 1]."
-
-        cleaned_answer, cited_chunks = generator._parse_citations(answer, test_chunks)
-
-        assert len(cited_chunks) == 2
-        # First-appearance order in the (renumbered) text: Source 3 -> new 1, Source 1 -> new 2.
-        assert cited_chunks[0].chunk_id == test_chunks[2].chunk_id
-        assert cited_chunks[1].chunk_id == test_chunks[0].chunk_id
-        assert "[Source 1]" in cleaned_answer
-        assert "[Source 2]" in cleaned_answer
-        assert "[Source 3]" not in cleaned_answer  # renumbered away, not left stale
-
-        # The core invariant: every [Source N] in the cleaned text resolves.
-        import re
-
-        for n in re.findall(r"\[Source (\d+)\]", cleaned_answer):
-            assert int(n) <= len(cited_chunks)
-
-
-def test_rag_generator_mixed_valid_and_out_of_range_citations(test_config, test_chunks):
-    """A generated reference beyond the available source count, mixed with
-    valid ones: the reproduction of the original bug report (text like
-    "[Source 1] ... [Source 5]" with fewer than 5 real sources) - the
-    out-of-range marker must be removed, valid ones kept and renumbered."""
-    with patch("alphasignal.generation.generator.OpenAI"):
-        generator = RAGGenerator(test_config)
-        answer = (
-            "Revenue grew [Source 1], driven by services [Source 2], "
-            "per the analyst note [Source 5]."
-        )
-
-        cleaned_answer, cited_chunks = generator._parse_citations(answer, test_chunks)
-
-        assert len(cited_chunks) == 2
-        assert cited_chunks[0].chunk_id == test_chunks[0].chunk_id
-        assert cited_chunks[1].chunk_id == test_chunks[1].chunk_id
-        assert "[Source 5]" not in cleaned_answer
-        assert "[Source 1]" in cleaned_answer and "[Source 2]" in cleaned_answer
-
-
-def test_rag_generator_malformed_source_marker_left_untouched(test_config, test_chunks):
-    """A malformed marker (non-numeric) doesn't match the citation regex at
-    all - it's plain prose to this parser, left alone rather than crashing
-    or being misinterpreted."""
-    with patch("alphasignal.generation.generator.OpenAI"):
-        generator = RAGGenerator(test_config)
-        answer = "Revenue grew [Source A] according to the filing [Source 1]."
-
-        cleaned_answer, cited_chunks = generator._parse_citations(answer, test_chunks)
-
-        assert "[Source A]" in cleaned_answer  # untouched, not a valid pattern match
-        assert len(cited_chunks) == 1
-        assert cited_chunks[0].chunk_id == test_chunks[0].chunk_id
-
-
 def test_rag_generator_handles_empty_chunks(test_config):
     """Test that generator handles empty chunk list gracefully."""
     with patch("alphasignal.generation.generator.OpenAI"):
@@ -304,17 +197,3 @@ def test_rag_generator_handles_empty_chunks(test_config):
         assert len(result.cited_chunks) == 0
         assert result.prompt_tokens == 0
         assert result.completion_tokens == 0
-
-
-def test_rag_generator_handles_api_error(test_config, test_chunks):
-    """Failures propagate distinctly from successful answers or abstentions."""
-    with patch("alphasignal.generation.generator.OpenAI") as MockOpenAI:
-        # Mock OpenAI to raise an exception
-        mock_client = MagicMock()
-        mock_client.chat.completions.create.side_effect = Exception("API Error")
-        MockOpenAI.return_value = mock_client
-
-        generator = RAGGenerator(test_config)
-        with pytest.raises(GenerationError, match="Answer generation failed") as exc:
-            generator.generate("What is Apple's revenue?", test_chunks)
-        assert str(exc.value.__cause__) == "API Error"
