@@ -290,7 +290,7 @@ curl -X POST http://localhost:8000/query \
 
 ```bash
 git clone https://github.com/bernardoguterres/alphasignal.git
-cd AlphaSignal
+cd alphasignal
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 export OPENAI_API_KEY=your_key_here
